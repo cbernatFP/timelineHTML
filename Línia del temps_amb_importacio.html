@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línia del temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joc de classe, net i institucional, com els fulls de l'Institut TIC
+   IDEA: un full de seguiment que es converteix en línia del temps
+   PICTURE: la línia de targetes en ziga-zaga, amb la targeta actual a sobre
+   COLOUR and TYPE: blanc, índigo, menta i groc; Lexend
+   LAYOUT: capçalera amb línia menta, marcador en caselles, targeta, línia del temps */
+:root{color-scheme:dark;
+--bg:#2f3157;--panel:#3b3e6a;--ink:#eceefe;--head:#ffffff;--muted:#c3c5e4;--sub:#c2bcff;
+--indigo:#2B2A9E;--violet:#3B2BE0;--mint:#2EE8BB;--mintSoft:#d2fbef;
+--card:#ffffff;--cardInk:#1d1d3a;--tile:#F1F1F1;--line:#8b8eb8;--cardLine:#c9ccd6;
+--redBg:#FDE2E2;--redInk:#B42318;--redLine:#e57a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+header{padding:28px max(4vw,16px) 0}
+h1{margin:0;padding-bottom:10px;border-bottom:3px solid var(--mint);color:var(--head);font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--sub);font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:22px max(4vw,16px) 0}
+.tiles{display:flex;gap:6px;flex-wrap:wrap}
+.tile{background:var(--panel);border-left:5px solid var(--mint);padding:10px 18px 6px;min-width:118px;text-align:center}
+.tile span{display:block;color:var(--muted);font-size:14px}
+.tile b{display:block;color:var(--head);font-size:clamp(28px,3.4vw,38px);line-height:1.25;font-variant-numeric:tabular-nums}
+.right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.seg button{height:38px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--mint);color:#1d1d3a}
+.btn{height:44px;padding:0 18px;border:2px solid var(--head);border-radius:8px;background:none;color:var(--head);font-weight:600}
+.btn.solid{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
+button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.stage{display:flex;flex-direction:column;align-items:center;min-height:250px;padding:22px 16px 4px}
+.hint{margin:0 0 10px;color:var(--muted);font-style:italic;font-size:15px;text-align:center}
+.cur{position:relative;width:min(540px,100%);padding:16px 52px 18px 22px;background:var(--card);color:var(--cardInk);border:3px solid var(--violet);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none}
+.cur.picking{border-color:var(--mint);box-shadow:0 0 0 5px rgba(46,232,187,.35)}
+.cur.lifted{opacity:.35}
+.cat{color:var(--violet);font-size:14px;font-weight:600}
+.cur h2{margin:2px 0 6px;color:var(--indigo);font-size:24px;line-height:1.15}
+.cur p{margin:0}
+.grip{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#8b8da8}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.status{min-height:26px;margin:12px 0 0;font-weight:600;text-align:center}
+.status.good{color:#5ff0c8}.status.bad{color:#ffb4ab}
+.end{width:min(540px,100%);padding:20px 24px;background:var(--panel);border-radius:0 10px 10px 0;border-left:5px solid var(--mint);text-align:center}
+.end h2{margin:0 0 6px;color:var(--head);font-size:30px;line-height:1.1}
+.end p{margin:0 0 14px}
+.tlscroll{margin:8px max(4vw,16px) 48px;overflow:hidden}
+.tlscroll.row{overflow-x:auto}
+.tl{position:relative;color:var(--line)}
+.tl svg{position:absolute;left:0;top:0;pointer-events:none}
+.tc{position:absolute;display:grid;grid-template-rows:1fr 44px;background:var(--card);border:3px solid var(--cardLine);border-radius:10px;color:var(--cardInk);box-shadow:0 4px 12px rgba(0,0,0,.18);transition:left .6s cubic-bezier(.3,.8,.3,1),top .6s cubic-bezier(.3,.8,.3,1)}
+.tc .t{display:flex;align-items:center;justify-content:center;padding:6px 10px;text-align:center;font-size:15px;font-weight:500;line-height:1.2}
+.tc .y{display:flex;align-items:center;justify-content:center;border-radius:0 0 7px 7px;background:var(--tile);color:var(--indigo);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.tc.ok{border-color:var(--mint)}.tc.ok .y{background:var(--mintSoft);color:var(--indigo)}
+.tc.ko{border-color:var(--redLine)}.tc.ko .y{background:var(--redBg);color:var(--redInk)}
+.badge{position:absolute;left:50%;top:-13px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:#FFFF00;color:#2B2A9E;font-size:12px;font-weight:700}
+.tc.enter{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.ind{position:absolute;display:none;border-radius:3px;background:#FFFF00;box-shadow:0 0 10px rgba(255,255,0,.6);pointer-events:none;transition:left .1s,top .1s}
+.pool{margin:0 max(4vw,16px) 6px;color:var(--muted);font-size:14px}
+.pool button{margin-left:8px;padding:2px 10px;border:1px solid var(--mint);border-radius:999px;background:none;color:var(--mint);font-size:13px}
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,11,30,.65)}
+.modal[hidden]{display:none}
+.dlg{color-scheme:light;width:min(480px,100%);padding:22px 24px;background:#fff;color:#1d1d3a;border:3px solid var(--mint);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.dlg h2{margin:0 0 8px;color:#2B2A9E;font-size:24px}
+.dlg .small{margin:0 0 12px;font-size:14px;color:#4a4c68}
+.dlg label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
+.dlg input[type=text]{background:#fff;color:#1d1d3a;width:100%;height:44px;padding:0 12px;border:2px solid #c9ccd6;border-radius:8px;font:16px Lexend,sans-serif}
+.dlg input[type=file]{width:100%;font:15px Lexend,sans-serif}
+.dlg input:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+.dlg .chk{display:flex;gap:8px;align-items:center;font-weight:500}
+.dlg .chk input{width:20px;height:20px;accent-color:#2B2A9E}
+.dmsg{min-height:20px;margin:10px 0 0;color:#B42318;font-size:14px;white-space:pre-line}
+.dbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.dlg .btn{border-color:#2B2A9E;color:#2B2A9E}.dlg .btn.solid{background:#2B2A9E;color:#fff}
+.note{margin:0 max(4vw,16px) 28px;color:var(--muted);font-size:13px}
+@media(prefers-reduced-motion:reduce){.tc,.ind{transition:none}.tc.enter{animation:none}}
+@media(max-width:600px){.tile{min-width:96px;padding:8px 10px 4px}.cur h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Línia del temps</h1>
+  <p class="sub">Història, informàtica, videojocs, esports i drets socials. Col·loca cada esdeveniment al seu lloc: la partida té <span id="nT">20</span> tirades.</p>
+</header>
+<div class="bar">
+  <div class="tiles">
+    <div class="tile"><span>Tirada</span><b id="sTurn">1/10</b></div>
+    <div class="tile"><span>Encerts</span><b id="sOk">0</b></div>
+    <div class="tile"><span>Errors</span><b id="sKo">0</b></div>
+  </div>
+  <div class="right">
+    <div class="seg" role="group" aria-label="Disposició de la línia">
+      <button id="mRow" type="button">Fila</button>
+      <button id="mSnake" type="button">Serp</button>
+    </div>
+    <button class="btn" id="loadCsv" type="button">Carregar CSV</button>
+    <button class="btn" id="newGame" type="button">Nova partida</button>
+  </div>
+</div>
+<section class="stage" id="stage">
+  <p class="hint" id="hint">Arrossega la targeta fins a la línia del temps, o prem Enter per triar un lloc</p>
+  <div class="cur" id="cur" tabindex="0" role="button" aria-describedby="hint">
+    <div class="cat" id="cCat"></div>
+    <h2 id="cTitle"></h2>
+    <p id="cDesc"></p>
+    <svg class="grip" width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="3" cy="10" r="2"/><circle cx="9" cy="10" r="2"/><circle cx="3" cy="17" r="2"/><circle cx="9" cy="17" r="2"/></g></svg>
+  </div>
+  <div class="end" id="end" hidden>
+    <h2 id="eTitle"></h2>
+    <p id="eText"></p>
+    <button class="btn solid" id="again" type="button">Torna a jugar</button>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</section>
+<div class="tlscroll" id="tlScroll">
+  <div class="tl" id="tl"><svg id="path" aria-hidden="true"></svg><div class="ind" id="ind"></div></div>
+</div>
+<p class="pool" id="pool"></p>
+<div class="modal" id="modal" hidden>
+  <form class="dlg" id="dlg" novalidate aria-labelledby="dlgT">
+    <h2 id="dlgT">Carregar preguntes</h2>
+    <p class="small">Fitxer CSV amb tres columnes separades per punt i coma: <b>any; títol; descripció</b>. La primera fila pot ser la capçalera. Els anys abans de Crist s'escriuen en negatiu (-776) o amb «aC» (776 aC).</p>
+    <label for="catName">Nom de la categoria</label>
+    <input id="catName" type="text" maxlength="40" autocomplete="off" placeholder="Per exemple: Música">
+    <label for="csvFile">Fitxer CSV</label>
+    <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
+    <label class="chk"><input id="onlyNew" type="checkbox" checked> Jugar només amb aquesta categoria</label>
+    <p class="dmsg" id="dlgMsg" role="alert"></p>
+    <div class="dbtns"><button class="btn ghostb" id="dlgCancel" type="button">Cancel·la</button><button class="btn solid" type="submit">Carrega i juga</button></div>
+  </form>
+</div>
+<p class="note">Passa el ratolí per sobre d'una targeta de la línia per veure'n la descripció.</p>
+<script>
+{
+const DATA=[
+["Història","Caiguda de Constantinoble","Els otomans conquereixen la capital de l'Imperi Romà d'Orient.",1453],
+["Història","Colom arriba a Amèrica","Les tres naus de Cristòfol Colom arriben a les illes del Carib.",1492],
+["Història","Caiguda de Barcelona","Barcelona capitula l'11 de setembre després del setge de la Guerra de Successió.",1714],
+["Història","Presa de la Bastilla","Els parisencs assalten la Bastilla i comença la Revolució Francesa.",1789],
+["Història","Primer vol dels germans Wright","El Flyer fa el primer vol motoritzat i controlat de la història.",1903],
+["Història","Comença la Primera Guerra Mundial","L'assassinat de l'arxiduc Francesc Ferran desencadena la guerra a Europa.",1914],
+["Història","Fi de la Segona Guerra Mundial","Alemanya i el Japó es rendeixen i s'acaba la guerra.",1945],
+["Història","L'home arriba a la Lluna","Neil Armstrong i Buzz Aldrin caminen per la Lluna amb l'Apollo 11.",1969],
+["Història","Cau el Mur de Berlín","S'obre la frontera entre les dues Alemanyes i la gent enderroca el Mur.",1989],
+["Història","Jocs Olímpics de Barcelona","Barcelona acull els Jocs de la XXV Olimpíada.",1992],
+["Informàtica","Primer algorisme d'Ada Lovelace","Ada Lovelace publica unes notes amb un algorisme per a la màquina analítica de Babbage.",1843],
+["Informàtica","La màquina de Turing","Alan Turing publica l'article que defineix la màquina de Turing.",1936],
+["Informàtica","Presentació de l'ENIAC","Es presenta al públic un dels primers ordinadors electrònics de propòsit general.",1946],
+["Informàtica","Invenció del transistor","Els Bell Labs fan funcionar el primer transistor.",1947],
+["Informàtica","Primer missatge d'ARPANET","Dos ordinadors de Califòrnia s'envien el primer missatge de la xarxa predecessora d'Internet.",1969],
+["Informàtica","Intel 4004","Intel comercialitza el primer microprocessador en un sol xip.",1971],
+["Informàtica","Arriba l'IBM PC","IBM llança el seu ordinador personal i en fixa l'estàndard.",1981],
+["Informàtica","Neix el World Wide Web","Tim Berners-Lee publica el primer lloc web al CERN.",1991],
+["Informàtica","Es funda Google","Larry Page i Sergey Brin funden l'empresa del cercador.",1998],
+["Informàtica","Primer iPhone","Steve Jobs presenta el telèfon que popularitza els smartphones tàctils.",2007],
+["Videojocs","Tennis for Two","Un físic fa un joc de tennis en un oscil·loscopi per a unes portes obertes.",1958],
+["Videojocs","Spacewar!","Estudiants del MIT programen un duel de naus espacials en un PDP-1.",1962],
+["Videojocs","Pong","Atari treu la recreativa de ping-pong que inicia la indústria.",1972],
+["Videojocs","Space Invaders","Taito llança la recreativa d'invasors alienígenes.",1978],
+["Videojocs","Pac-Man","Namco presenta el comecocos que fuig dels fantasmes.",1980],
+["Videojocs","Tetris","Aleksei Pàjitnov crea el joc de peces que cauen.",1984],
+["Videojocs","Super Mario Bros.","Nintendo llança el plataformes de Mario per a la NES.",1985],
+["Videojocs","Game Boy","Nintendo treu la seva consola portàtil.",1989],
+["Videojocs","PlayStation","Sony llança la seva primera consola al Japó.",1994],
+["Videojocs","Minecraft","Markus Persson publica la primera versió del joc de blocs.",2009],
+["Videojocs","Roblox","Es llança la plataforma on els jugadors creen i comparteixen els seus propis jocs.",2006],
+["Videojocs","Clash of Clans","Supercell llança per a mòbils el joc d'estratègia de construir aldees i atacar clans.",2012],
+["Videojocs","Grand Theft Auto V","Rockstar llança el GTA ambientat a Los Santos, amb tres protagonistes.",2013],
+["Videojocs","Pokémon GO","Surt el joc de realitat augmentada per caçar Pokémon pel carrer amb el mòbil.",2016],
+["Videojocs","Fortnite Battle Royale","Epic Games llança el mode gratuït de 100 jugadors que es converteix en un fenomen.",2017],
+["Videojocs","Brawl Stars","Supercell llança a tot el món el seu joc de combats ràpids per equips.",2018],
+["Videojocs","PlayStation 5","Sony posa a la venda la seva consola de cinquena generació.",2020],
+["Videojocs","Elden Ring","FromSoftware llança el seu RPG de món obert, amb història de George R. R. Martin.",2022],
+["Videojocs","Primer EA Sports FC","El FIFA canvia de nom i surt el primer joc de futbol amb la marca EA Sports FC.",2023],
+["Videojocs","Nintendo Switch 2","Nintendo posa a la venda la successora de la Switch.",2025],
+["Història","Atemptats de l'11-S","Dos avions s'estavellen contra les Torres Bessones de Nova York.",2001],
+["Història","Arriba l'euro","Les monedes i els bitllets d'euro entren en circulació a dotze països.",2002],
+["Història","Fallida de Lehman Brothers","La caiguda del banc d'inversió fa esclatar la gran crisi financera mundial.",2008],
+["Història","Espanya, campiona del món","La selecció espanyola guanya el Mundial de futbol de Sud-àfrica.",2010],
+["Història","Descoberta del bosó de Higgs","El CERN anuncia que ha trobat la partícula que explica la massa.",2012],
+["Història","Acord de París","Gairebé tots els països signen un pacte per limitar l'escalfament global.",2015],
+["Història","Referèndum del Brexit","Els britànics voten sortir de la Unió Europea.",2016],
+["Història","Pandèmia de COVID-19","L'OMS declara la pandèmia i mig món es confina.",2020],
+["Història","Arriba ChatGPT","OpenAI obre al públic el xatbot que popularitza la IA generativa.",2022],
+["Història","Jocs Olímpics de París","París acull els Jocs Olímpics per tercera vegada.",2024],
+["Esports","Primer Tour de França","Seixanta ciclistes surten de París en la primera edició de la cursa.",1903],
+["Esports","Primer Mundial de futbol","L'Uruguai organitza i guanya la primera Copa del Món.",1930],
+["Esports","Jesse Owens a Berlín","L'atleta afroamericà guanya quatre medalles d'or davant de Hitler.",1936],
+["Esports","Neix la NBA","La fusió de dues lligues de bàsquet crea la National Basketball Association.",1949],
+["Esports","Primer Mundial de Fórmula 1","Silverstone acull la primera cursa del Campionat del Món de F1.",1950],
+["Esports","La milla en menys de 4 minuts","Roger Bannister és el primer a córrer una milla en menys de quatre minuts.",1954],
+["Esports","Pelé, campió amb 17 anys","El Brasil guanya el seu primer Mundial amb un Pelé adolescent.",1958],
+["Esports","The Rumble in the Jungle","Muhammad Ali guanya George Foreman a Kinshasa i recupera el títol mundial.",1974],
+["Esports","El primer 10 de Nadia Comăneci","La gimnasta romanesa aconsegueix la primera puntuació perfecta als Jocs de Mont-real.",1976],
+["Esports","La mà de Déu","Maradona marca amb la mà contra Anglaterra en els quarts del Mundial de Mèxic.",1986],
+["Esports","Primers Jocs d'Olímpia","A l'antiga Grècia es documenten els primers Jocs Olímpics.",-776],
+["Esports","Primer partit internacional de futbol","Escòcia i Anglaterra juguen a Glasgow el primer partit entre seleccions.",1872],
+["Esports","Primer Wimbledon","Es juga el primer campionat de tennis sobre gespa a Londres.",1877],
+["Esports","Neix el bàsquet","James Naismith inventa el bàsquet en un gimnàs de Massachusetts.",1891],
+["Esports","Jocs Olímpics d'Atenes","Pierre de Coubertin recupera els Jocs Olímpics en la seva versió moderna.",1896],
+["Esports","Es funda el FC Barcelona","Joan Gamper i un grup de joves funden el club al Gimnàs Solé.",1899],
+["Esports","Primer Roland Garros de Nadal","Rafa Nadal guanya amb 19 anys el primer dels seus títols a París.",2005],
+["Esports","9,58 d'Usain Bolt","Usain Bolt fixa a Berlín el rècord mundial dels 100 metres.",2009],
+["Esports","Pilota d'Or d'Alexia Putellas","La jugadora del Barça és la primera catalana a guanyar la Pilota d'Or.",2021],
+["Esports","Messi, campió del món","L'Argentina de Messi guanya el Mundial de Qatar als penals.",2022],
+["Drets socials","Carta Magna","El rei Joan d'Anglaterra accepta limitar el seu poder i reconèixer drets als súbdits.",1215],
+["Drets socials","Declaració dels Drets de l'Home","La Revolució Francesa proclama que els homes neixen lliures i iguals en drets.",1789],
+["Drets socials","Abolició de l'esclavitud a l'Imperi britànic","El Parlament britànic aprova la llei que aboleix l'esclavitud a les colònies.",1833],
+["Drets socials","Abolició de l'esclavitud als EUA","La 13a esmena de la Constitució prohibeix l'esclavitud a tot el país.",1865],
+["Drets socials","Revolta de Haymarket","Les protestes de Chicago per la jornada de 8 hores originen el Primer de Maig.",1886],
+["Drets socials","Primer país amb vot femení","Nova Zelanda és el primer país on les dones poden votar en eleccions nacionals.",1893],
+["Drets socials","Vaga de La Canadenca","Una vaga a Barcelona aconsegueix que Espanya aprovi la jornada laboral de 8 hores.",1919],
+["Drets socials","Vot femení a Espanya","La Constitució de la Segona República reconeix el dret de vot a les dones.",1931],
+["Drets socials","Declaració Universal dels Drets Humans","L'Assemblea General de l'ONU aprova la declaració a París.",1948],
+["Drets socials","Rosa Parks","Rosa Parks es nega a cedir el seient de l'autobús a un home blanc a Montgomery.",1955],
+["Drets socials","I have a dream","Martin Luther King fa el seu discurs a la Marxa sobre Washington.",1963],
+["Drets socials","Llei de drets civils als EUA","Els Estats Units prohibeixen la discriminació per raça, religió, sexe o origen.",1964],
+["Drets socials","Revolta de Stonewall","Els aldarulls de Nova York impulsen el moviment pels drets LGTBI.",1969],
+["Drets socials","Constitució espanyola","Els espanyols aproven en referèndum la Constitució democràtica.",1978],
+["Drets socials","Convenció sobre els Drets de l'Infant","L'ONU aprova el tractat que protegeix els drets dels infants.",1989],
+["Drets socials","Mandela, president","Nelson Mandela guanya les primeres eleccions sense apartheid a Sud-àfrica.",1994],
+["Drets socials","Primer matrimoni igualitari","Els Països Baixos són el primer país on es poden casar dues persones del mateix sexe.",2001],
+["Drets socials","Matrimoni igualitari a Espanya","Espanya permet el matrimoni entre persones del mateix sexe.",2005],
+["Drets socials","Llei d'igualtat","Espanya aprova la llei per a la igualtat efectiva de dones i homes.",2007],
+["Drets socials","Nobel de la Pau per a Malala","Malala Yousafzai rep el Nobel per defensar el dret de les nenes a estudiar.",2014]
+];
+const CARDS=DATA.map((d,i)=>({id:'c'+i,cat:d[0],title:d[1],desc:d[2],year:d[3]}));
+const MAXT=20,CW=190,CH=112,GX=22,GY=46,PADX=48,PADY=30;
+const $=id=>document.getElementById(id);
+const fy=y=>y<0?(-y)+' aC':String(y);
+const tl=$('tl'),scroller=$('tlScroll'),svg=$('path'),ind=$('ind'),curEl=$('cur'),hint=$('hint'),statusEl=$('status');
+const HINT=hint.textContent;
+const els=new Map();
+let TURNS=MAXT,pool=CARDS,poolName='',ucount=0,deck=[],placed=[],cur=null,turn=0,ok=0,ko=0,lastId=null,busy=false,pickK=null,drag=null,ghost=null,lay=null,mode='snake';
+try{mode=localStorage.getItem('tl-mode')==='row'?'row':'snake'}catch(e){}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newGame(){
+  els.forEach(e=>e.remove());els.clear();
+  TURNS=Math.min(MAXT,pool.length-1);$('nT').textContent=TURNS;deck=shuffle(pool.slice());
+  placed=[Object.assign({},deck.pop(),{state:'start'})];
+  turn=0;ok=0;ko=0;lastId=null;busy=false;pickK=null;
+  $('end').hidden=true;setStatus('');
+  draw();nextCard();
+}
+function nextCard(){
+  if(turn>=TURNS){cur=null;renderCur();showEnd();return}
+  cur=deck.pop();renderCur();score();
+}
+function renderCur(){
+  curEl.hidden=!cur;hint.hidden=!cur;
+  if(!cur)return;
+  $('cCat').textContent=cur.cat;$('cTitle').textContent=cur.title;$('cDesc').textContent=cur.desc;
+  curEl.setAttribute('aria-label',cur.title+'. '+cur.desc);
+}
+function score(){
+  $('sTurn').textContent=Math.min(cur?turn+1:turn,TURNS)+'/'+TURNS;
+  $('sOk').textContent=ok;$('sKo').textContent=ko;
+}
+function showEnd(){
+  score();
+  $('eTitle').textContent='Has encertat '+ok+' de '+TURNS;
+  $('eText').textContent=ko?'Revisa les targetes vermelles de la línia per veure on anaven.':'Cap error. Línia perfecta!';
+  $('end').hidden=false;$('again').focus();
+}
+function setStatus(t,good){statusEl.textContent=t;statusEl.className='status'+(t?(good?' good':' bad'):'')}
+
+function computeLayout(n){
+  const W=scroller.clientWidth;
+  const cols=mode==='row'?Math.max(n,1):Math.max(1,Math.floor((W-2*PADX+GX)/(CW+GX)));
+  const rows=Math.max(1,Math.ceil(n/cols));
+  const innerW=cols*CW+(cols-1)*GX;
+  const width=mode==='row'?innerW+2*PADX:W;
+  const offX=mode==='row'?PADX:Math.max(PADX,(W-innerW)/2);
+  const pos=[];
+  for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,cc=(mode==='row'||r%2===0)?c:cols-1-c;pos.push({x:offX+cc*(CW+GX),y:PADY+r*(CH+GY),r})}
+  return {pos,width,height:PADY*2+rows*CH+(rows-1)*GY};
+}
+const dirOf=i=>lay.pos[i].r%2===0?1:-1;
+
+function draw(){
+  lay=computeLayout(placed.length);
+  tl.style.width=lay.width+'px';tl.style.height=lay.height+'px';
+  svg.setAttribute('width',lay.width);svg.setAttribute('height',lay.height);
+  placed.forEach((c,i)=>{
+    const p=lay.pos[i];let e=els.get(c.id);
+    if(!e){
+      e=document.createElement('div');
+      const t=document.createElement('div');t.className='t';t.textContent=c.title;
+      const y=document.createElement('div');y.className='y';y.textContent=fy(c.year);
+      e.append(t,y);e.title=c.desc;
+      e.style.left=p.x+'px';e.style.top=p.y+'px';e.style.width=CW+'px';e.style.height=CH+'px';
+      tl.appendChild(e);els.set(c.id,e);e.dataset.fresh='1';
+    }
+    e.className='tc '+c.state+(e.dataset.fresh?' enter':'');delete e.dataset.fresh;
+    e.style.left=p.x+'px';e.style.top=p.y+'px';
+    const b=e.querySelector('.badge');
+    if(c.id===lastId&&!b){const s=document.createElement('span');s.className='badge';s.textContent='NOU';e.appendChild(s)}
+    if(c.id!==lastId&&b)b.remove();
+  });
+  drawPath();
+  const k=drag?drag.k:pickK;showInd(k);
+}
+function drawPath(){
+  const n=placed.length,P=lay.pos;if(!n){svg.innerHTML='';return}
+  const cy=i=>P[i].y+CH/2;
+  const d0=dirOf(0);
+  let d='M'+(d0>0?P[0].x-PADX+4:P[0].x+CW+PADX-4)+' '+cy(0);
+  for(let i=0;i<n;i++){
+    if(i>0&&P[i].r!==P[i-1].r){
+      const a=P[i-1],dir=dirOf(i-1),ex=dir>0?a.x+CW+14:a.x-14,cx=ex+dir*30;
+      d+=' L'+ex+' '+cy(i-1)+' C'+cx+' '+cy(i-1)+' '+cx+' '+cy(i)+' '+ex+' '+cy(i);
+    }
+    d+=' L'+(P[i].x+CW/2)+' '+cy(i);
+  }
+  const L=P[n-1],dl=dirOf(n-1);
+  d+=' L'+(dl>0?L.x+CW+PADX-4:L.x-PADX+4)+' '+cy(n-1);
+  svg.innerHTML='<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2"/>';
+}
+function insPoint(k){
+  const n=placed.length,P=lay.pos;
+  const side=(i,after)=>{const p=P[i],dir=dirOf(i),right=(dir>0)===after;return {x:right?p.x+CW+GX/2:p.x-GX/2,y:p.y+CH/2,v:true}};
+  if(k===0)return side(0,false);
+  if(k===n)return side(n-1,true);
+  const a=P[k-1],b=P[k];
+  if(a.r===b.r)return side(k-1,true);
+  return {x:a.x+CW/2,y:a.y+CH+GY/2,v:false};
+}
+function showInd(k){
+  if(k===null||k===undefined||!lay){ind.style.display='none';return}
+  const p=insPoint(k);
+  const w=p.v?7:CW-20,h=p.v?CH:7;
+  ind.style.width=w+'px';ind.style.height=h+'px';ind.style.left=(p.x-w/2)+'px';ind.style.top=(p.y-h/2)+'px';ind.style.display='block';
+}
+function nearestK(cx,cy){
+  const r=tl.getBoundingClientRect(),s=scroller.getBoundingClientRect();
+  if(cy<r.top-90||cy>r.bottom+90||cx<s.left-90||cx>s.right+90)return null;
+  const px=cx-r.left,py=cy-r.top;let best=null,bd=Infinity;
+  for(let k=0;k<=placed.length;k++){const p=insPoint(k),dd=(p.x-px)**2+((p.y-py)*1.6)**2;if(dd<bd){bd=dd;best=k}}
+  return best;
+}
+function describeK(k){
+  const a=placed[k-1],b=placed[k];
+  if(!a)return 'Abans de '+b.title+' ('+fy(b.year)+')';
+  if(!b)return 'Després de '+a.title+' ('+fy(a.year)+')';
+  return 'Entre '+a.title+' ('+fy(a.year)+') i '+b.title+' ('+fy(b.year)+')';
+}
+
+function place(k){
+  if(!cur||busy)return;
+  busy=true;endPick();
+  const prev=placed[k-1],next=placed[k];
+  const good=(!prev||prev.year<=cur.year)&&(!next||cur.year<=next.year);
+  const card=Object.assign({},cur,{state:good?'ok':'ko'});
+  placed.splice(k,0,card);lastId=card.id;turn++;good?ok++:ko++;
+  cur=null;renderCur();score();
+  setStatus(good?'Correcte! '+card.title+': '+fy(card.year)+'.':'No. '+card.title+' és del '+fy(card.year)+'. La targeta va al seu lloc.',good);
+  draw();reveal(card.id);
+  const fin=()=>{busy=false;nextCard();if(cur&&document.activeElement===document.body)curEl.focus({preventScroll:true})};
+  if(good){setTimeout(fin,450);return}
+  setTimeout(()=>{
+    placed.splice(placed.indexOf(card),1);
+    const idx=placed.filter(c=>c.year<=card.year).length;
+    placed.splice(idx,0,card);draw();
+    setTimeout(()=>{reveal(card.id);fin()},650);
+  },900);
+}
+function reveal(id){const e=els.get(id);if(e)e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}
+
+function startPick(){
+  if(!cur||busy)return;
+  pickK=placed.length;curEl.classList.add('picking');curEl.focus({preventScroll:true});
+  hint.textContent='Fletxes per moure el lloc · Enter per col·locar · Esc per cancel·lar · o fes clic a la línia';
+  showInd(pickK);setStatus(describeK(pickK),true);
+}
+function endPick(){
+  if(pickK===null)return;
+  pickK=null;curEl.classList.remove('picking');hint.textContent=HINT;showInd(null);setStatus('');
+}
+curEl.addEventListener('keydown',e=>{
+  if(!cur||busy)return;
+  if(pickK===null){if(e.key==='Enter'||e.key===' '){e.preventDefault();startPick()}return}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')pickK=Math.min(placed.length,pickK+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')pickK=Math.max(0,pickK-1);
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();place(pickK);return}
+  else if(e.key==='Escape'){endPick();return}
+  else return;
+  e.preventDefault();showInd(pickK);setStatus(describeK(pickK),true);
+  const p=insPoint(pickK),r=tl.getBoundingClientRect();
+  if(p.y+r.top>innerHeight-80||p.y+r.top<80)scrollBy({top:p.y+r.top-innerHeight/2,behavior:'smooth'});
+  if(mode==='row')scroller.scrollLeft=p.x-scroller.clientWidth/2;
+});
+tl.addEventListener('pointermove',e=>{if(pickK!==null&&!drag){const k=nearestK(e.clientX,e.clientY);if(k!==null){pickK=k;showInd(k);setStatus(describeK(k),true)}}});
+tl.addEventListener('click',e=>{if(pickK!==null&&!drag){const k=nearestK(e.clientX,e.clientY);if(k!==null)place(k)}});
+
+let last=null,raf=0;
+curEl.addEventListener('pointerdown',e=>{
+  if(!cur||busy||e.button!==0)return;
+  e.preventDefault();
+  const r=curEl.getBoundingClientRect();
+  drag={dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,moved:false,k:null};
+  last={x:e.clientX,y:e.clientY};
+  addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEventListener('pointercancel',onCancel);
+});
+function onMove(e){
+  if(!drag)return;
+  last={x:e.clientX,y:e.clientY};
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+    drag.moved=true;endPick();
+    const r=curEl.getBoundingClientRect();
+    ghost=curEl.cloneNode(true);ghost.removeAttribute('id');ghost.removeAttribute('tabindex');ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));ghost.classList.add('ghost');
+    ghost.style.width=r.width+'px';ghost.style.transformOrigin=drag.dx+'px '+drag.dy+'px';
+    document.body.appendChild(ghost);curEl.classList.add('lifted');
+    raf=requestAnimationFrame(autoScroll);
+  }
+  track();
+}
+function track(){
+  ghost.style.transform='translate('+(last.x-drag.dx)+'px,'+(last.y-drag.dy)+'px) scale(.72) rotate(-2deg)';
+  drag.k=nearestK(last.x,last.y);showInd(drag.k);
+}
+function autoScroll(){
+  if(!drag||!drag.moved)return;
+  let moved=false;
+  if(last.y>innerHeight-70){scrollBy(0,14);moved=true}else if(last.y<70){scrollBy(0,-14);moved=true}
+  if(mode==='row'){const s=scroller.getBoundingClientRect();
+    if(last.x>s.right-60){scroller.scrollLeft+=14;moved=true}else if(last.x<s.left+60){scroller.scrollLeft-=14;moved=true}}
+  if(moved)track();
+  raf=requestAnimationFrame(autoScroll);
+}
+function cleanup(){
+  removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onCancel);
+  cancelAnimationFrame(raf);if(ghost){ghost.remove();ghost=null}curEl.classList.remove('lifted');
+}
+function onUp(){
+  if(!drag)return;
+  const d=drag;cleanup();drag=null;showInd(null);
+  if(!d.moved){startPick();return}
+  if(d.k!==null)place(d.k);
+}
+function onCancel(){cleanup();drag=null;showInd(null)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){onCancel()}});
+
+function setMode(m){
+  mode=m;try{localStorage.setItem('tl-mode',m)}catch(e){}
+  $('mRow').setAttribute('aria-pressed',m==='row');$('mSnake').setAttribute('aria-pressed',m==='snake');
+  scroller.classList.toggle('row',m==='row');draw();
+}
+$('mRow').addEventListener('click',()=>setMode('row'));
+$('mSnake').addEventListener('click',()=>setMode('snake'));
+$('newGame').addEventListener('click',newGame);
+function showPool(){
+  const p=$('pool');p.textContent='';
+  const ext=[...new Set(CARDS.filter(c=>c.user).map(c=>c.cat))].map(n=>n+' ('+CARDS.filter(c=>c.cat===n).length+')');
+  const t=poolName?'Jugant només amb: '+poolName+' ('+pool.length+' preguntes).':'Jugant amb totes les preguntes ('+pool.length+').';
+  p.append(t+(ext.length?' Categories carregades: '+ext.join(', ')+'.':''));
+  if(poolName){const b=document.createElement('button');b.type='button';b.textContent='Juga amb totes';b.onclick=()=>{pool=CARDS;poolName='';showPool();newGame()};p.append(b)}
+}
+function parseYear(v){
+  const m=v.trim().match(/^(-?\d{1,4})\s*(a\.?\s*c\.?)?$/i);
+  if(!m)return NaN;const n=parseInt(m[1],10);return m[2]?-Math.abs(n):n;
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/)[0]||'';const del=first.includes(';')?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&f.trim()==='')q=true;
+    else if(ch===del){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+const modal=$('modal');
+function openModal(){$('dlgMsg').textContent='';$('dlg').reset();modal.hidden=false;$('catName').focus()}
+function closeModal(){modal.hidden=true;$('loadCsv').focus()}
+$('loadCsv').addEventListener('click',openModal);
+$('dlgCancel').addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('dlg').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('dlgMsg'),name=$('catName').value.trim(),file=$('csvFile').files[0];
+  if(!name){msg.textContent='Escriu el nom de la categoria.';$('catName').focus();return}
+  if(!file){msg.textContent='Tria un fitxer CSV.';return}
+  let text;try{text=await file.text()}catch(err){msg.textContent='No s\'ha pogut llegir el fitxer.';return}
+  const rows=parseCSV(text),cards=[],errs=[];
+  rows.forEach((r,i)=>{
+    if(r.every(x=>x.trim()===''))return;
+    const y=parseYear(r[0]||''),t=(r[1]||'').trim(),d=(r[2]||'').trim();
+    if(isNaN(y)){if(i>0)errs.push('Fila '+(i+1)+': l\'any no és vàlid');return}
+    if(!t){errs.push('Fila '+(i+1)+': falta el títol');return}
+    cards.push({id:'u'+(ucount++),cat:name,title:t,desc:d,year:y,user:true});
+  });
+  if(!cards.length){msg.textContent='No s\'ha trobat cap pregunta vàlida.'+(errs.length?'\n'+errs.slice(0,5).join('\n'):'');return}
+  const only=$('onlyNew').checked;
+  if(only&&cards.length<2){msg.textContent='Calen almenys 2 preguntes per jugar només amb aquesta categoria.';return}
+  for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].cat.toLowerCase()===name.toLowerCase())CARDS.splice(i,1);
+  CARDS.push(...cards);
+  pool=only?cards:CARDS;poolName=only?name:'';
+  closeModal();showPool();newGame();
+  setStatus('S\'han carregat '+cards.length+' preguntes de '+name+(errs.length?'. '+errs.length+' files s\'han descartat.':'.'),true);
+});
+$('again').addEventListener('click',()=>{newGame();curEl.focus()});
+const ro=new ResizeObserver(()=>{if(lay)draw()});ro.observe(scroller);
+
+setMode(mode);
+showPool();
+newGame();
+}
+</script>
+</body>
+</html>
