@@ -17,7 +17,10 @@
 --bg:#2f3157;--panel:#3b3e6a;--ink:#eceefe;--head:#ffffff;--muted:#c3c5e4;--sub:#c2bcff;
 --indigo:#2B2A9E;--violet:#3B2BE0;--mint:#2EE8BB;--mintSoft:#d2fbef;
 --card:#ffffff;--cardInk:#1d1d3a;--tile:#F1F1F1;--line:#8b8eb8;--cardLine:#c9ccd6;
---redBg:#FDE2E2;--redInk:#B42318;--redLine:#e57a7a}
+--redBg:#FDE2E2;--redInk:#B42318;--redLine:#e57a7a;
+--good:#5ff0c8;--bad:#ffb4ab;--indc:#FFFF00;--cardSh:rgba(0,0,0,.18)}
+html.light{color-scheme:light;--bg:#F7F5F0;--panel:#ECEAE3;--ink:#1d1d3a;--head:#2B2A9E;--muted:#5b5d78;--sub:#3B2BE0;
+--line:#a9acc2;--cardLine:#c9ccd6;--good:#0b7a5e;--bad:#B42318;--indc:#3B2BE0;--cardSh:rgba(43,42,158,.08)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
@@ -47,7 +50,7 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 .grip{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#8b8da8}
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.4)}
 .status{min-height:26px;margin:12px 0 0;font-weight:600;text-align:center}
-.status.good{color:#5ff0c8}.status.bad{color:#ffb4ab}
+.status.good{color:var(--good)}.status.bad{color:var(--bad)}
 .end{width:min(540px,100%);padding:20px 24px;background:var(--panel);border-radius:0 10px 10px 0;border-left:5px solid var(--mint);text-align:center}
 .end h2{margin:0 0 6px;color:var(--head);font-size:30px;line-height:1.1}
 .end p{margin:0 0 14px}
@@ -55,7 +58,7 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 .tlscroll.row{overflow-x:auto}
 .tl{position:relative;color:var(--line)}
 .tl svg{position:absolute;left:0;top:0;pointer-events:none}
-.tc{position:absolute;display:grid;grid-template-rows:1fr 44px;background:var(--card);border:3px solid var(--cardLine);border-radius:10px;color:var(--cardInk);box-shadow:0 4px 12px rgba(0,0,0,.18);transition:left .6s cubic-bezier(.3,.8,.3,1),top .6s cubic-bezier(.3,.8,.3,1)}
+.tc{position:absolute;display:grid;grid-template-rows:1fr 44px;background:var(--card);border:3px solid var(--cardLine);border-radius:10px;color:var(--cardInk);box-shadow:0 4px 12px var(--cardSh);transition:left .6s cubic-bezier(.3,.8,.3,1),top .6s cubic-bezier(.3,.8,.3,1)}
 .tc .t{display:flex;align-items:center;justify-content:center;padding:6px 10px;text-align:center;font-size:15px;font-weight:500;line-height:1.2}
 .tc .y{display:flex;align-items:center;justify-content:center;border-radius:0 0 7px 7px;background:var(--tile);color:var(--indigo);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .tc.ok{border-color:var(--mint)}.tc.ok .y{background:var(--mintSoft);color:var(--indigo)}
@@ -63,9 +66,17 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 .badge{position:absolute;left:50%;top:-13px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:#FFFF00;color:#2B2A9E;font-size:12px;font-weight:700}
 .tc.enter{animation:pop .45s ease-out}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
-.ind{position:absolute;display:none;border-radius:3px;background:#FFFF00;box-shadow:0 0 10px rgba(255,255,0,.6);pointer-events:none;transition:left .1s,top .1s}
-.pool{margin:0 max(4vw,16px) 6px;color:var(--muted);font-size:14px}
-.pool button{margin-left:8px;padding:2px 10px;border:1px solid var(--mint);border-radius:999px;background:none;color:var(--mint);font-size:13px}
+.ind{position:absolute;display:none;border-radius:3px;background:var(--indc);box-shadow:0 0 10px var(--indc);pointer-events:none;transition:left .1s,top .1s}
+.turns{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:500}
+.turns select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 16px Lexend,sans-serif}
+.turns select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px max(4vw,16px) 0}
+.cats .lbl{margin-right:4px;color:var(--muted);font-size:14px;font-weight:500}
+.chip{height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
+.chip small{font-size:13px;opacity:.75;margin-left:4px}
+.chip.all{border-style:dashed}
+.cats .tot{margin-left:6px;color:var(--muted);font-size:14px}
 .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,11,30,.65)}
 .modal[hidden]{display:none}
 .dlg{color-scheme:light;width:min(480px,100%);padding:22px 24px;background:#fff;color:#1d1d3a;border:3px solid var(--mint);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
@@ -88,7 +99,7 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 <body>
 <header>
   <h1>Línia del temps</h1>
-  <p class="sub">Història, informàtica, videojocs, esports i drets socials. Col·loca cada esdeveniment al seu lloc: la partida té <span id="nT">20</span> tirades.</p>
+  <p class="sub">Història, informàtica, videojocs, esports, drets socials i música. Col·loca cada esdeveniment al seu lloc: la partida té <span id="nT">20</span> tirades.</p>
 </header>
 <div class="bar">
   <div class="tiles">
@@ -101,10 +112,18 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
       <button id="mRow" type="button">Fila</button>
       <button id="mSnake" type="button">Serp</button>
     </div>
+    <div class="seg" role="group" aria-label="Aparença">
+      <button id="tDark" type="button">Fosc</button>
+      <button id="tLight" type="button">Clar</button>
+    </div>
+    <label class="turns">Tirades
+      <select id="turnSel"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option></select>
+    </label>
     <button class="btn" id="loadCsv" type="button">Carregar CSV</button>
     <button class="btn" id="newGame" type="button">Nova partida</button>
   </div>
 </div>
+<div class="cats" id="cats" role="group" aria-label="Categories"></div>
 <section class="stage" id="stage">
   <p class="hint" id="hint">Arrossega la targeta fins a la línia del temps, o prem Enter per triar un lloc</p>
   <div class="cur" id="cur" tabindex="0" role="button" aria-describedby="hint">
@@ -123,7 +142,6 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 <div class="tlscroll" id="tlScroll">
   <div class="tl" id="tl"><svg id="path" aria-hidden="true"></svg><div class="ind" id="ind"></div></div>
 </div>
-<p class="pool" id="pool"></p>
 <div class="modal" id="modal" hidden>
   <form class="dlg" id="dlg" novalidate aria-labelledby="dlgT">
     <h2 id="dlgT">Carregar preguntes</h2>
@@ -230,23 +248,46 @@ const DATA=[
 ["Drets socials","Primer matrimoni igualitari","Els Països Baixos són el primer país on es poden casar dues persones del mateix sexe.",2001],
 ["Drets socials","Matrimoni igualitari a Espanya","Espanya permet el matrimoni entre persones del mateix sexe.",2005],
 ["Drets socials","Llei d'igualtat","Espanya aprova la llei per a la igualtat efectiva de dones i homes.",2007],
-["Drets socials","Nobel de la Pau per a Malala","Malala Yousafzai rep el Nobel per defensar el dret de les nenes a estudiar.",2014]
+["Drets socials","Nobel de la Pau per a Malala","Malala Yousafzai rep el Nobel per defensar el dret de les nenes a estudiar.",2014],
+["Música","Arriba l'iPod","Apple llança el reproductor que permet portar mil cançons a la butxaca.",2001],
+["Música","Lose Yourself","Eminem publica el tema de la pel·lícula 8 Mile, que guanyarà l'Oscar a la millor cançó.",2002],
+["Música","Obre l'iTunes Store","Apple comença a vendre cançons digitals a 99 cèntims cadascuna.",2003],
+["Música","Back to Black","Amy Winehouse publica l'àlbum de Rehab i Back to Black.",2006],
+["Música","Es llança Spotify","La plataforma sueca de música en streaming obre al públic.",2008],
+["Música","The Fame","Lady Gaga debuta amb l'àlbum de Just Dance i Poker Face.",2008],
+["Música","Mor Michael Jackson","El rei del pop mor a Los Angeles mentre preparava una gira de retorn.",2009],
+["Música","Baby","Justin Bieber publica la cançó que el converteix en un fenomen adolescent.",2010],
+["Música","21","Adele publica l'àlbum de Rolling in the Deep i Someone Like You.",2011],
+["Música","Gangnam Style","PSY és el primer vídeo de YouTube que arriba als mil milions de visualitzacions.",2012],
+["Música","Get Lucky","Daft Punk i Pharrell Williams fan la cançó de l'estiu.",2013],
+["Música","1989","Taylor Swift deixa el country i publica el seu primer àlbum totalment pop.",2014],
+["Música","Nobel per a Bob Dylan","El cantautor guanya el Premi Nobel de Literatura.",2016],
+["Música","Despacito","Luis Fonsi i Daddy Yankee publiquen el tema que bat rècords a YouTube.",2017],
+["Música","El mal querer","Rosalía publica el seu segon àlbum, amb Malamente.",2018],
+["Música","When We All Fall Asleep","Billie Eilish publica el seu primer àlbum, amb Bad Guy.",2019],
+["Música","Dynamite","BTS arriba al número 1 dels Estats Units amb la seva primera cançó en anglès.",2020],
+["Música","Drivers License","Olivia Rodrigo debuta amb una balada que trenca rècords a Spotify.",2021],
+["Música","Motomami","Rosalía publica el seu tercer àlbum, amb Saoko i Despechá.",2022],
+["Música","BZRP Music Sessions 53","Shakira i Bizarrap publiquen la sessió que es fa viral a tot el món.",2023],
+["Música","The Eras Tour","Taylor Swift comença la gira que es convertirà en la més taquillera de la història.",2023],
+["Música","Not Like Us","Kendrick Lamar publica la cançó contra Drake que domina l'any.",2024]
 ];
 const CARDS=DATA.map((d,i)=>({id:'c'+i,cat:d[0],title:d[1],desc:d[2],year:d[3]}));
-const MAXT=20,CW=190,CH=112,GX=22,GY=46,PADX=48,PADY=30;
+let MAXT=20;const CW=190,CH=112,GX=22,GY=46,PADX=48,PADY=30;
 const $=id=>document.getElementById(id);
 const fy=y=>y<0?(-y)+' aC':String(y);
 const tl=$('tl'),scroller=$('tlScroll'),svg=$('path'),ind=$('ind'),curEl=$('cur'),hint=$('hint'),statusEl=$('status');
 const HINT=hint.textContent;
 const els=new Map();
-let TURNS=MAXT,pool=CARDS,poolName='',ucount=0,deck=[],placed=[],cur=null,turn=0,ok=0,ko=0,lastId=null,busy=false,pickK=null,drag=null,ghost=null,lay=null,mode='snake';
-try{mode=localStorage.getItem('tl-mode')==='row'?'row':'snake'}catch(e){}
+let TURNS=MAXT,sel=null,ucount=0,deck=[],placed=[],cur=null,turn=0,ok=0,ko=0,lastId=null,busy=false,pickK=null,drag=null,ghost=null,lay=null,mode='snake';
+let look='dark';
+try{mode=localStorage.getItem('tl-mode')==='row'?'row':'snake';look=localStorage.getItem('tl-look')==='light'?'light':'dark';const t=parseInt(localStorage.getItem('tl-turns'),10);if(t>0)MAXT=t}catch(e){}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function newGame(){
   els.forEach(e=>e.remove());els.clear();
-  TURNS=Math.min(MAXT,pool.length-1);$('nT').textContent=TURNS;deck=shuffle(pool.slice());
+  const pool=getPool();TURNS=Math.min(MAXT,pool.length-1);$('nT').textContent=TURNS;deck=shuffle(pool.slice());
   placed=[Object.assign({},deck.pop(),{state:'start'})];
   turn=0;ok=0;ko=0;lastId=null;busy=false;pickK=null;
   $('end').hidden=true;setStatus('');
@@ -459,13 +500,32 @@ function setMode(m){
 $('mRow').addEventListener('click',()=>setMode('row'));
 $('mSnake').addEventListener('click',()=>setMode('snake'));
 $('newGame').addEventListener('click',newGame);
-function showPool(){
-  const p=$('pool');p.textContent='';
-  const ext=[...new Set(CARDS.filter(c=>c.user).map(c=>c.cat))].map(n=>n+' ('+CARDS.filter(c=>c.cat===n).length+')');
-  const t=poolName?'Jugant només amb: '+poolName+' ('+pool.length+' preguntes).':'Jugant amb totes les preguntes ('+pool.length+').';
-  p.append(t+(ext.length?' Categories carregades: '+ext.join(', ')+'.':''));
-  if(poolName){const b=document.createElement('button');b.type='button';b.textContent='Juga amb totes';b.onclick=()=>{pool=CARDS;poolName='';showPool();newGame()};p.append(b)}
+const catNames=()=>[...new Set(CARDS.map(c=>c.cat))];
+const getPool=()=>CARDS.filter(c=>sel.has(c.cat));
+function saveSel(){try{localStorage.setItem('tl-cats',JSON.stringify([...sel]))}catch(e){}}
+function renderCats(){
+  const box=$('cats');box.textContent='';
+  const l=document.createElement('span');l.className='lbl';l.textContent='Categories:';box.append(l);
+  catNames().forEach(n=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',sel.has(n));
+    b.append(n);const sm=document.createElement('small');sm.textContent=CARDS.filter(c=>c.cat===n).length;b.append(sm);
+    b.onclick=()=>{
+      const next=new Set(sel);next.has(n)?next.delete(n):next.add(n);
+      if(CARDS.filter(c=>next.has(c.cat)).length<2){setStatus('Cal deixar almenys una categoria amb 2 preguntes o més.',false);return}
+      sel=next;saveSel();renderCats();applyCats();
+    };
+    box.append(b);
+  });
+  const a=document.createElement('button');a.type='button';a.className='chip all';a.textContent='Totes';
+  a.onclick=()=>{sel=new Set(catNames());saveSel();renderCats();applyCats()};box.append(a);
+  const t=document.createElement('span');t.className='tot';t.textContent=getPool().length+' preguntes en joc';box.append(t);
 }
+function applyCats(){
+  if(turn===0&&!busy)newGame();
+  else setStatus('La propera partida farà servir les categories triades. Prem «Nova partida» per començar-la ara.',true);
+}
+try{const st=JSON.parse(localStorage.getItem('tl-cats')||'null');if(Array.isArray(st))sel=new Set(st.filter(n=>catNames().includes(n)))}catch(e){}
+if(!sel||CARDS.filter(c=>sel.has(c.cat)).length<2)sel=new Set(catNames());
 function parseYear(v){
   const m=v.trim().match(/^(-?\d{1,4})\s*(a\.?\s*c\.?)?$/i);
   if(!m)return NaN;const n=parseInt(m[1],10);return m[2]?-Math.abs(n):n;
@@ -511,15 +571,29 @@ $('dlg').addEventListener('submit',async e=>{
   if(only&&cards.length<2){msg.textContent='Calen almenys 2 preguntes per jugar només amb aquesta categoria.';return}
   for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].cat.toLowerCase()===name.toLowerCase())CARDS.splice(i,1);
   CARDS.push(...cards);
-  pool=only?cards:CARDS;poolName=only?name:'';
-  closeModal();showPool();newGame();
+  if(only)sel=new Set([name]);else sel.add(name);saveSel();
+  closeModal();renderCats();newGame();
   setStatus('S\'han carregat '+cards.length+' preguntes de '+name+(errs.length?'. '+errs.length+' files s\'han descartat.':'.'),true);
 });
 $('again').addEventListener('click',()=>{newGame();curEl.focus()});
 const ro=new ResizeObserver(()=>{if(lay)draw()});ro.observe(scroller);
 
+function setLook(l){
+  look=l;document.documentElement.classList.toggle('light',l==='light');
+  $('tDark').setAttribute('aria-pressed',l==='dark');$('tLight').setAttribute('aria-pressed',l==='light');
+  try{localStorage.setItem('tl-look',l)}catch(e){}
+}
+$('tDark').addEventListener('click',()=>setLook('dark'));
+$('tLight').addEventListener('click',()=>setLook('light'));
+const tsel=$('turnSel');tsel.value=String(MAXT);if(tsel.value!==String(MAXT)){MAXT=20;tsel.value='20'}
+tsel.addEventListener('change',()=>{
+  MAXT=parseInt(tsel.value,10);try{localStorage.setItem('tl-turns',MAXT)}catch(e){}
+  if(turn===0&&!busy)newGame();
+  else setStatus('La propera partida tindrà '+Math.min(MAXT,getPool().length-1)+' tirades. Prem «Nova partida» per començar-la ara.',true);
+});
+setLook(look);
 setMode(mode);
-showPool();
+renderCats();
 newGame();
 }
 </script>
