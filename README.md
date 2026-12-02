@@ -2,9 +2,6 @@
 
 Joc web per ordenar esdeveniments en una línia del temps. Està pensat per a alumnes de 16 anys de l'Institut TIC de Barcelona. Tot el joc és un sol fitxer HTML, sense servidor: les preguntes van dins del codi.
 
-- **Joc publicat:** https://claude.ai/artifact/M1PtcqkWAeCwBMa7vGp6o9
-- **Llistat de targetes:** https://claude.ai/artifact/Ef2L1F7CyPMgarNuGwxeGS
-- **Fitxer d'exemple:** `musica-segle-XXI.csv`
 
 ---
 
@@ -51,17 +48,6 @@ Les opcions de disposició, aparença, tirades i categories es guarden al navega
 ---
 
 ## 2. Especificacions
-
-### Decisions de la versió 1
-| Tema | Decisió | Més endavant |
-| --- | --- | --- |
-| Final de partida | Tirades configurables, 20 per defecte | — |
-| Puntuació | Comptador d'encerts i errors | Rànquing |
-| Contingut | Llista de targetes feta entre la docent i Claude, i fitxers CSV propis | — |
-| Categories | Es poden triar abans de jugar | — |
-| Errors | La targeta es mou al lloc correcte i es marca en vermell | — |
-| Dispositius | Pantalla gran (ordinador), amb ratolí i teclat | Tàctil i mòbil |
-| Mode Serp | El nombre de targetes per fila s'ajusta a l'amplada de la pantalla | — |
 
 ### Pantalla
 - **Capçalera:** el títol «Línia del temps», amb una línia menta a sota, i un subtítol amb les categories.
