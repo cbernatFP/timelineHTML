@@ -27,7 +27,19 @@ button{font:inherit;cursor:pointer}
 header{padding:28px max(4vw,16px) 0}
 h1{margin:0;padding-bottom:10px;border-bottom:3px solid var(--mint);color:var(--head);font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
 .sub{margin:8px 0 0;color:var(--sub);font-size:17px}
-.bar{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:22px max(4vw,16px) 0}
+.setup{margin:22px max(4vw,16px) 0;padding:16px 20px 18px;border:2px solid var(--line);border-radius:12px}
+.play{display:block;margin:26px 0 0}
+.sechead{display:flex;align-items:center;gap:14px}
+.play>.sechead{padding:0 max(4vw,16px)}
+.sechead h2{margin:0;color:var(--head);font-size:20px;font-weight:700;white-space:nowrap}
+.sechead::after{content:"";flex:1;height:2px;background:var(--mint)}
+.setgrid{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;margin-top:14px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.flab{color:var(--muted);font-size:13px;font-weight:500}
+.catf{margin-top:16px}
+.fld select{height:44px;min-width:90px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 16px Lexend,sans-serif}
+.fld select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:16px max(4vw,16px) 0}
 .tiles{display:flex;gap:6px;flex-wrap:wrap}
 .tile{background:var(--panel);border-left:5px solid var(--mint);padding:10px 18px 6px;min-width:118px;text-align:center}
 .tile span{display:block;color:var(--muted);font-size:14px}
@@ -70,7 +82,7 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 .turns{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:500}
 .turns select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 16px Lexend,sans-serif}
 .turns select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-.cats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px max(4vw,16px) 0}
+.cats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cats .lbl{margin-right:4px;color:var(--muted);font-size:14px;font-weight:500}
 .chip{height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
@@ -99,31 +111,39 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 <body>
 <header>
   <h1>Línia del temps</h1>
-  <p class="sub">Història, informàtica, videojocs, esports, drets socials i música. Col·loca cada esdeveniment al seu lloc: la partida té <span id="nT">20</span> tirades.</p>
+  <p class="sub">Història, informàtica, videojocs, esports, drets socials i música. Col·loca cada esdeveniment al seu lloc.</p>
 </header>
-<div class="bar">
-  <div class="tiles">
-    <div class="tile"><span>Tirada</span><b id="sTurn">1/10</b></div>
-    <div class="tile"><span>Encerts</span><b id="sOk">0</b></div>
-    <div class="tile"><span>Errors</span><b id="sKo">0</b></div>
+<section class="setup" aria-labelledby="hSetup">
+  <div class="sechead"><h2 id="hSetup">Preparació de la partida</h2></div>
+  <div class="setgrid">
+    <div class="fld"><span class="flab">Disposició de la línia</span>
+      <div class="seg" role="group" aria-label="Disposició de la línia">
+        <button id="mRow" type="button">Fila</button>
+        <button id="mSnake" type="button">Serp</button>
+      </div></div>
+    <div class="fld"><span class="flab">Aparença</span>
+      <div class="seg" role="group" aria-label="Aparença">
+        <button id="tDark" type="button">Fosc</button>
+        <button id="tLight" type="button">Clar</button>
+      </div></div>
+    <div class="fld"><label class="flab" for="turnSel">Tirades per partida</label>
+      <select id="turnSel"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option></select></div>
+    <div class="fld"><span class="flab">Preguntes pròpies</span>
+      <button class="btn" id="loadCsv" type="button">Carregar CSV</button></div>
   </div>
-  <div class="right">
-    <div class="seg" role="group" aria-label="Disposició de la línia">
-      <button id="mRow" type="button">Fila</button>
-      <button id="mSnake" type="button">Serp</button>
+  <div class="fld catf"><span class="flab">Categories</span>
+    <div class="cats" id="cats" role="group" aria-label="Categories"></div></div>
+</section>
+<main class="play" aria-labelledby="hPlay">
+  <div class="sechead"><h2 id="hPlay">Partida</h2></div>
+  <div class="bar">
+    <div class="tiles">
+      <div class="tile"><span>Tirada</span><b id="sTurn">1/10</b></div>
+      <div class="tile"><span>Encerts</span><b id="sOk">0</b></div>
+      <div class="tile"><span>Errors</span><b id="sKo">0</b></div>
     </div>
-    <div class="seg" role="group" aria-label="Aparença">
-      <button id="tDark" type="button">Fosc</button>
-      <button id="tLight" type="button">Clar</button>
-    </div>
-    <label class="turns">Tirades
-      <select id="turnSel"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option></select>
-    </label>
-    <button class="btn" id="loadCsv" type="button">Carregar CSV</button>
     <button class="btn" id="newGame" type="button">Nova partida</button>
   </div>
-</div>
-<div class="cats" id="cats" role="group" aria-label="Categories"></div>
 <section class="stage" id="stage">
   <p class="hint" id="hint">Arrossega la targeta fins a la línia del temps, o prem Enter per triar un lloc</p>
   <div class="cur" id="cur" tabindex="0" role="button" aria-describedby="hint">
@@ -142,6 +162,8 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
 <div class="tlscroll" id="tlScroll">
   <div class="tl" id="tl"><svg id="path" aria-hidden="true"></svg><div class="ind" id="ind"></div></div>
 </div>
+<p class="note">Passa el ratolí per sobre d'una targeta de la línia per veure'n la descripció.</p>
+</main>
 <div class="modal" id="modal" hidden>
   <form class="dlg" id="dlg" novalidate aria-labelledby="dlgT">
     <h2 id="dlgT">Carregar preguntes</h2>
@@ -155,7 +177,6 @@ button:focus-visible,.cur:focus-visible{outline:3px solid var(--mint);outline-of
     <div class="dbtns"><button class="btn ghostb" id="dlgCancel" type="button">Cancel·la</button><button class="btn solid" type="submit">Carrega i juga</button></div>
   </form>
 </div>
-<p class="note">Passa el ratolí per sobre d'una targeta de la línia per veure'n la descripció.</p>
 <script>
 {
 const DATA=[
@@ -287,7 +308,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 
 function newGame(){
   els.forEach(e=>e.remove());els.clear();
-  const pool=getPool();TURNS=Math.min(MAXT,pool.length-1);$('nT').textContent=TURNS;deck=shuffle(pool.slice());
+  const pool=getPool();TURNS=Math.min(MAXT,pool.length-1);deck=shuffle(pool.slice());
   placed=[Object.assign({},deck.pop(),{state:'start'})];
   turn=0;ok=0;ko=0;lastId=null;busy=false;pickK=null;
   $('end').hidden=true;setStatus('');
@@ -505,8 +526,7 @@ const getPool=()=>CARDS.filter(c=>sel.has(c.cat));
 function saveSel(){try{localStorage.setItem('tl-cats',JSON.stringify([...sel]))}catch(e){}}
 function renderCats(){
   const box=$('cats');box.textContent='';
-  const l=document.createElement('span');l.className='lbl';l.textContent='Categories:';box.append(l);
-  catNames().forEach(n=>{
+    catNames().forEach(n=>{
     const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',sel.has(n));
     b.append(n);const sm=document.createElement('small');sm.textContent=CARDS.filter(c=>c.cat===n).length;b.append(sm);
     b.onclick=()=>{
