@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3157">
+<title>Matemàtiques en el temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joc de classe per al mòbil, net i institucional (Institut TIC)
+   IDEA: una línia del temps vertical que creix a mesura que hi poses descobriments
+   PICTURE: la columna de targetes amb la línia i els punts, i la targeta actual fixada a dalt
+   COLOUR and TYPE: índigo, menta i groc; Lexend; mode fosc i clar
+   LAYOUT: mòbil primer, una sola columna de fins a 640 px */
+:root{color-scheme:dark;
+--bg:#2f3157;--panel:#3b3e6a;--ink:#eceefe;--head:#ffffff;--muted:#c3c5e4;--sub:#c2bcff;
+--indigo:#2B2A9E;--violet:#3B2BE0;--mint:#2EE8BB;--mintSoft:#d2fbef;
+--card:#ffffff;--cardInk:#1d1d3a;--tile:#F1F1F1;--line:#8b8eb8;--cardLine:#c9ccd6;
+--redBg:#FDE2E2;--redInk:#B42318;--redLine:#e57a7a;
+--good:#5ff0c8;--bad:#ffb4ab;--indc:#FFFF00;--cardSh:rgba(0,0,0,.2)}
+html.light{color-scheme:light;--bg:#F7F5F0;--panel:#ECEAE3;--ink:#1d1d3a;--head:#2B2A9E;--muted:#5b5d78;--sub:#3B2BE0;
+--line:#a9acc2;--good:#0b7a5e;--bad:#B42318;--indc:#3B2BE0;--cardSh:rgba(43,42,158,.08)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{padding:calc(18px + env(safe-area-inset-top)) 0 0}
+h1{margin:0;padding-bottom:8px;border-bottom:3px solid var(--mint);color:var(--head);font-size:clamp(26px,7vw,38px);line-height:1.05;font-weight:700;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--sub);font-size:15px}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--head);border-radius:10px;background:none;color:var(--head);font-weight:600}
+.btn.solid{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.setup{margin-top:14px;border:2px solid var(--line);border-radius:12px}
+.setup summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;color:var(--head);font-weight:700;font-size:17px;list-style:none;cursor:pointer}
+.setup summary::-webkit-details-marker{display:none}
+.setup summary::after{content:"";width:9px;height:9px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.setup[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.setup summary{flex-wrap:wrap;padding:10px 14px;row-gap:0}
+.setup summary::after{order:2}
+.setup .sm{order:3;flex-basis:100%;color:var(--muted);font-weight:400;font-size:13px}
+.sbody{padding:2px 14px 16px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.flab{color:var(--muted);font-size:13px;font-weight:500}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--mint);color:#1d1d3a}
+select{min-height:44px;min-width:84px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:600 16px Lexend,sans-serif}
+.cats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;padding:0 13px;border:2px solid var(--line);border-radius:999px;background:none;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
+.chip small{font-size:12px;opacity:.75;margin-left:4px}
+.chip.all{border-style:dashed}
+.tot{color:var(--muted);font-size:13px}
+.sechead{display:flex;align-items:center;gap:12px;margin:20px 0 10px}
+.sechead h2{margin:0;color:var(--head);font-size:18px;white-space:nowrap}
+.sechead::after{content:"";flex:1;height:2px;background:var(--mint)}
+.score{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:stretch}
+.tile{background:var(--panel);border-left:4px solid var(--mint);padding:5px 8px 3px;text-align:center}
+.tile span{display:block;color:var(--muted);font-size:12px}
+.tile b{display:block;color:var(--head);font-size:clamp(22px,6vw,30px);line-height:1.2;font-variant-numeric:tabular-nums}
+.score .btn{padding:0 12px;font-size:14px;align-self:center}
+.curwrap{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px 6px;background:var(--bg);box-shadow:0 10px 12px -10px rgba(0,0,0,.35)}
+.hint{margin:0 0 6px;color:var(--muted);font-size:13px;font-style:italic;text-align:center}
+.cur{position:relative;padding:11px 40px 12px 14px;background:var(--card);color:var(--cardInk);border:3px solid var(--violet);border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.cur.picking{border-color:var(--mint);box-shadow:0 0 0 4px rgba(46,232,187,.4)}
+.cur.lifted{opacity:.35}
+.cat{color:var(--violet);font-size:13px;font-weight:600}
+.cur h2{margin:1px 0 4px;color:#2B2A9E;font-size:19px;line-height:1.15}
+.cur p{margin:0;font-size:14px;line-height:1.4}
+.grip{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#8b8da8}
+.status{min-height:22px;margin:6px 0 0;font-size:14px;font-weight:600;text-align:center}
+.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.end{padding:16px;background:var(--panel);border-left:4px solid var(--mint);border-radius:0 12px 12px 0;text-align:center}
+.end h2{margin:0 0 4px;color:var(--head);font-size:24px}
+.end p{margin:0 0 12px;font-size:15px}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.tl{position:relative;list-style:none;margin:14px 0 0;padding:4px 0}
+.tl::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--line);border-radius:2px}
+.tc{position:relative;margin-left:34px;display:grid;grid-template-columns:76px 1fr;background:var(--card);color:var(--cardInk);border:3px solid var(--cardLine);border-radius:10px;box-shadow:0 3px 10px var(--cardSh);scroll-margin-top:220px;cursor:pointer}
+.tc::before{content:"";position:absolute;left:-29px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--bg);border:3px solid var(--cardLine)}
+.tc .y{display:flex;align-items:center;justify-content:center;border-radius:7px 0 0 7px;background:var(--tile);color:#2B2A9E;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc .t{padding:9px 11px;font-size:15px;font-weight:500;line-height:1.25}
+.tc .d{display:none;margin-top:4px;color:#4a4c68;font-size:13px;font-weight:400}
+.tc.open .d{display:block}
+.tc.ok{border-color:var(--mint)}.tc.ok::before{border-color:var(--mint)}.tc.ok .y{background:var(--mintSoft)}
+.tc.ko{border-color:var(--redLine)}.tc.ko::before{border-color:var(--redLine)}.tc.ko .y{background:var(--redBg);color:var(--redInk)}
+.badge{position:absolute;left:62px;top:-11px;padding:0 9px;border-radius:999px;background:#FFFF00;color:#2B2A9E;font-size:11px;font-weight:700;line-height:18px}
+.tc.enter{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.slot{margin-left:34px;height:10px;transition:height .15s}
+.slot button{display:none;width:100%;height:38px;margin:4px 0;border:2px dashed var(--indc);border-radius:9px;background:none;color:var(--ink);font-size:14px;font-weight:600}
+.tl.picking .slot,.tl.dragging .slot{height:46px}
+.tl.picking .slot button,.tl.dragging .slot button{display:block}
+.tl.dragging .slot button{pointer-events:none}
+.slot.hot button{background:var(--indc);border-style:solid;color:#1d1d3a}
+html:not(.light) .slot.hot button{color:#1d1d3a}
+html.light .slot.hot button{color:#fff}
+.note{margin:14px 0 0;color:var(--muted);font-size:13px}
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,11,30,.65)}
+.modal[hidden]{display:none}
+.dlg{color-scheme:light;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));background:#fff;color:#1d1d3a;border-top:4px solid var(--mint);border-radius:16px 16px 0 0}
+.dlg h2{margin:0 0 6px;color:#2B2A9E;font-size:22px}
+.dlg .small{margin:0 0 10px;font-size:14px;color:#4a4c68}
+.dlg label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
+.dlg input[type=text]{width:100%;height:46px;padding:0 12px;border:2px solid #c9ccd6;border-radius:10px;background:#fff;color:#1d1d3a;font:16px Lexend,sans-serif}
+.dlg input[type=file]{width:100%;font:15px Lexend,sans-serif}
+.dlg .chk{display:flex;gap:8px;align-items:center;font-weight:500}
+.dlg .chk input{width:22px;height:22px;accent-color:#2B2A9E}
+.dmsg{min-height:20px;margin:10px 0 0;color:#B42318;font-size:14px;white-space:pre-line}
+.dbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.dlg .btn{border-color:#2B2A9E;color:#2B2A9E}.dlg .btn.solid{background:#2B2A9E;color:#fff}
+@media(min-width:700px){.modal{align-items:center}.dlg{border-radius:14px;border:3px solid var(--mint)}.curwrap{margin:0;padding:12px 0 8px}}
+@media(prefers-reduced-motion:reduce){.tc.enter{animation:none}.slot{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Matemàtiques en el temps</h1>
+  <p class="sub">Nombres, geometria, àlgebra, càlcul, probabilitat i lògica. Col·loca cada descobriment al seu lloc.</p>
+</header>
+<details class="setup" id="setup">
+  <summary>Preparació de la partida <span class="sm" id="setSum"></span></summary>
+  <div class="sbody">
+    <div class="row">
+      <div class="fld"><span class="flab">Aparença</span>
+        <div class="seg" role="group" aria-label="Aparença"><button id="tDark" type="button">Fosc</button><button id="tLight" type="button">Clar</button></div></div>
+      <div class="fld"><label class="flab" for="turnSel">Tirades</label>
+        <select id="turnSel"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option></select></div>
+      <div class="fld"><span class="flab">Preguntes pròpies</span><button class="btn" id="loadCsv" type="button">Carregar CSV</button></div>
+    </div>
+    <div class="fld"><span class="flab">Categories</span><div class="cats" id="cats" role="group" aria-label="Categories"></div></div>
+  </div>
+</details>
+<main aria-labelledby="hPlay">
+  <div class="sechead"><h2 id="hPlay">Partida</h2></div>
+  <div class="score">
+    <div class="tile"><span>Tirada</span><b id="sTurn">1/20</b></div>
+    <div class="tile"><span>Encerts</span><b id="sOk">0</b></div>
+    <div class="tile"><span>Errors</span><b id="sKo">0</b></div>
+    <button class="btn" id="newGame" type="button">Nova</button>
+  </div>
+  <div class="curwrap" id="curwrap">
+    <p class="hint" id="hint">Toca la targeta i tria on va, o arrossega-la a la línia</p>
+    <div class="cur" id="cur" tabindex="0" role="button" aria-describedby="hint">
+      <div class="cat" id="cCat"></div>
+      <h2 id="cTitle"></h2>
+      <p id="cDesc"></p>
+      <svg class="grip" width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="3" cy="10" r="2"/><circle cx="9" cy="10" r="2"/><circle cx="3" cy="17" r="2"/><circle cx="9" cy="17" r="2"/></g></svg>
+    </div>
+    <div class="end" id="end" hidden>
+      <h2 id="eTitle"></h2>
+      <p id="eText"></p>
+      <button class="btn solid" id="again" type="button">Torna a jugar</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </div>
+  <ol class="tl" id="tl" aria-label="Línia del temps"></ol>
+  <p class="note">Toca una targeta de la línia per veure'n la descripció.</p>
+</main>
+</div>
+<div class="modal" id="modal" hidden>
+  <form class="dlg" id="dlg" novalidate aria-labelledby="dlgT">
+    <h2 id="dlgT">Carregar preguntes</h2>
+    <p class="small">Fitxer CSV amb tres columnes separades per punt i coma: <b>any; títol; descripció</b>. La primera fila pot ser la capçalera. Els anys abans de Crist s'escriuen en negatiu (-776) o amb «aC» (776 aC).</p>
+    <label for="catName">Nom de la categoria</label>
+    <input id="catName" type="text" maxlength="40" autocomplete="off" placeholder="Per exemple: Física">
+    <label for="csvFile">Fitxer CSV</label>
+    <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
+    <label class="chk"><input id="onlyNew" type="checkbox" checked> Jugar només amb aquesta categoria</label>
+    <p class="dmsg" id="dlgMsg" role="alert"></p>
+    <div class="dbtns"><button class="btn" id="dlgCancel" type="button">Cancel·la</button><button class="btn solid" type="submit">Carrega i juga</button></div>
+  </form>
+</div>
+<script>
+{
+const DATA=[
+["Nombres","La tauleta Plimpton 322","Cap a aquest any, un escriba de Babilònia anota en argila una llista de triples pitagòrics, com 3, 4, 5.",-1800],
+["Nombres","Hi ha infinits nombres primers","Euclides demostra que, per molts primers que tinguis, sempre en pots trobar un de nou.",-300],
+["Nombres","Les regles del zero","El matemàtic indi Brahmagupta escriu com sumar, restar i multiplicar amb el zero i amb nombres negatius.",628],
+["Nombres","La successió de Fibonacci","Fibonacci publica el Liber Abaci, amb el problema dels conills (1, 1, 2, 3, 5, 8...) i les xifres indoaràbigues.",1202],
+["Nombres","Els nombres decimals","Simon Stevin publica un llibret que explica com fer servir els decimals en la vida diària.",1585],
+["Nombres","L'últim teorema de Fermat","Cap a aquest any, Fermat escriu al marge d'un llibre que té una demostració meravellosa, però que no hi cap.",1637],
+["Nombres","La conjectura de Goldbach","Goldbach escriu a Euler: tot nombre parell més gran que 2 és la suma de dos primers? Encara no s'ha demostrat.",1742],
+["Nombres","La hipòtesi de Riemann","Riemann proposa una conjectura sobre com es reparteixen els nombres primers. Avui té un premi d'un milió de dòlars.",1859],
+["Nombres","Hi ha infinits més grans que altres","Georg Cantor demostra que hi ha més nombres reals que nombres naturals.",1874],
+["Nombres","π és transcendent","Lindemann demostra que π no és solució de cap equació amb coeficients enters: és impossible quadrar el cercle amb regle i compàs.",1882],
+["Nombres","La carta de Ramanujan","Un comptable de Madràs envia a Hardy, a Cambridge, una carta plena de fórmules sorprenents.",1913],
+["Nombres","Wiles demostra el teorema de Fermat","Andrew Wiles publica la demostració que el teorema de Fermat és cert, després de més de 350 anys.",1995],
+["Nombres","Els primers no s'allunyen per sempre","Yitang Zhang demostra que hi ha infinits parells de primers separats per menys de 70 milions.",2013],
+["Geometria","El papir de Rhind","Cap a aquest any, l'escriba egipci Ahmes copia un papir amb problemes d'àrees, volums i fraccions.",-1650],
+["Geometria","El teorema de Pitàgores","Cap a aquest any, l'escola de Pitàgores relaciona els costats dels triangles rectangles: a² + b² = c².",-530],
+["Geometria","Els Elements d'Euclides","Euclides recull tota la geometria grega en 13 llibres, a partir de cinc postulats.",-300],
+["Geometria","Arquimedes encercla π","Cap a aquest any, Arquimedes fa servir polígons de 96 costats per demostrar que π és entre 3,1408 i 3,1429.",-250],
+["Geometria","Eratòstenes mesura la Terra","Cap a aquest any, compara les ombres a Siena i Alexandria i calcula la circumferència del planeta.",-240],
+["Geometria","Com apilar taronges","Kepler proposa que la piràmide de les fruiteries és la manera més eficient d'apilar esferes.",1611],
+["Geometria","Les coordenades cartesianes","Descartes publica La Géométrie i uneix l'àlgebra i la geometria amb els eixos x i y.",1637],
+["Geometria","El polígon de 17 costats","Gauss, amb 18 anys, descobreix com dibuixar-lo només amb regle i compàs.",1796],
+["Geometria","Geometries no euclidianes","Lobatxevski publica una geometria on per un punt passen infinites paral·leles a una recta.",1829],
+["Geometria","Les taronges de Kepler, demostrades","Thomas Hales anuncia una demostració, feta en part per ordinador, de la conjectura de Kepler.",1998],
+["Geometria","Perelman rebutja la Medalla Fields","Grigori Perelman demostra la conjectura de Poincaré i no vol ni el premi ni la fama.",2006],
+["Geometria","Maryam Mirzakhani","És la primera dona que guanya la Medalla Fields, pels seus estudis de superfícies corbes.",2014],
+["Geometria","Esferes en 8 dimensions","Maryna Viazovska guanya la Medalla Fields per trobar la millor manera d'empaquetar esferes en 8 i 24 dimensions.",2022],
+["Àlgebra","El llibre que dona nom a l'àlgebra","Cap a aquest any, al-Khwarizmi escriu a Bagdad un llibre per resoldre equacions. La paraula «algorisme» ve del seu nom.",820],
+["Àlgebra","Els signes + i −","Johannes Widmann els fa servir en un llibre d'aritmètica imprès a Leipzig.",1489],
+["Àlgebra","Equacions de tercer grau","Cardano publica a l'Ars Magna la fórmula per resoldre equacions cúbiques.",1545],
+["Àlgebra","El signe =","Robert Recorde l'inventa perquè «no hi ha dues coses més iguals que dues rectes paral·leles».",1557],
+["Àlgebra","Lletres per a les incògnites","François Viète comença a fer servir lletres per representar nombres en les equacions.",1591],
+["Àlgebra","El teorema fonamental de l'àlgebra","Gauss demostra a la seva tesi que tota equació polinòmica té almenys una solució complexa.",1799],
+["Àlgebra","No hi ha fórmula per al grau 5","Niels Abel demostra que les equacions de cinquè grau no es poden resoldre amb una fórmula general.",1824],
+["Àlgebra","Galois, la nit abans del duel","Évariste Galois, amb 20 anys, escriu les idees de la teoria de grups abans de morir en un duel.",1832],
+["Àlgebra","Els quaternions","Hamilton descobreix com multiplicar nombres de quatre dimensions i en grava la fórmula en un pont de Dublín.",1843],
+["Àlgebra","El teorema de Noether","Emmy Noether connecta les simetries amb les lleis de conservació de la física.",1918],
+["Càlcul i anàlisi","Aryabhata i π","El matemàtic indi Aryabhata dona per a π el valor 3,1416.",499],
+["Càlcul i anàlisi","π amb 16 decimals","L'astrònom persa al-Kashi calcula π amb una precisió que ningú no superarà en gairebé 200 anys.",1424],
+["Càlcul i anàlisi","Els logaritmes","John Napier publica una eina que converteix les multiplicacions llargues en sumes.",1614],
+["Càlcul i anàlisi","Leibniz publica el càlcul","Leibniz publica el càlcul diferencial, amb la notació dx que encara fem servir.",1684],
+["Càlcul i anàlisi","Els Principia de Newton","Newton publica les lleis del moviment i de la gravitació.",1687],
+["Càlcul i anàlisi","Neix el símbol π","William Jones fa servir per primer cop la lletra grega π per al quocient entre el perímetre i el diàmetre.",1706],
+["Càlcul i anàlisi","La fórmula d'Euler","Euler publica la fórmula que relaciona e, i, π, 1 i 0.",1748],
+["Càlcul i anàlisi","π és irracional","Johann Lambert demostra que els decimals de π no s'acaben mai ni es repeteixen.",1761],
+["Càlcul i anàlisi","Les sèries de Fourier","Joseph Fourier demostra que moltes funcions es poden escriure com una suma d'ones.",1822],
+["Càlcul i anàlisi","Els fractals","Benoît Mandelbrot inventa la paraula «fractal» per a formes que es repeteixen a totes les escales.",1975],
+["Probabilitat i estadística","Neix la probabilitat","Pascal i Fermat s'escriuen cartes per resoldre com repartir les apostes d'una partida interrompuda.",1654],
+["Probabilitat i estadística","Les primeres estadístiques","John Graunt estudia els registres de defuncions de Londres i en treu taules de mortalitat.",1662],
+["Probabilitat i estadística","La llei dels grans nombres","Es publica el llibre de Jacob Bernoulli: com més vegades tires una moneda, més a prop del 50 % quedes.",1713],
+["Probabilitat i estadística","El teorema de Bayes","Es publica l'assaig de Thomas Bayes sobre com actualitzar una probabilitat quan tens informació nova.",1763],
+["Probabilitat i estadística","L'agulla de Buffon","Buffon descobreix que deixant caure agulles sobre un terra de llistons es pot calcular π.",1777],
+["Probabilitat i estadística","La campana de Gauss","Gauss fa servir la distribució normal per estudiar els errors en les mesures astronòmiques.",1809],
+["Probabilitat i estadística","Els axiomes de la probabilitat","Andrei Kolmogorov dona una base rigorosa a tota la teoria de la probabilitat.",1933],
+["Probabilitat i estadística","El problema de Monty Hall","Marilyn vos Savant diu en una revista que val la pena canviar de porta, i milers de lectors, matemàtics inclosos, li diuen que s'equivoca.",1990],
+["Lògica i computació","El sistema binari","Leibniz publica com escriure qualsevol nombre amb només 0 i 1.",1703],
+["Lògica i computació","Els set ponts de Königsberg","Euler demostra que és impossible fer un passeig que creui cada pont un sol cop. Neix la teoria de grafs.",1736],
+["Lògica i computació","L'àlgebra de Boole","George Boole converteix la lògica en operacions amb vertader i fals, la base dels circuits digitals.",1854],
+["Lògica i computació","Els 23 problemes de Hilbert","David Hilbert presenta a París la llista de problemes per al segle que comença.",1900],
+["Lògica i computació","Els teoremes de Gödel","Kurt Gödel demostra que en matemàtiques hi ha afirmacions vertaderes que no es poden demostrar.",1931],
+["Lògica i computació","La màquina de Turing","Alan Turing defineix què vol dir calcular i demostra que hi ha problemes que cap màquina no pot resoldre.",1936],
+["Lògica i computació","La teoria de la informació","Claude Shannon mesura la informació en bits i fonamenta les comunicacions digitals.",1948],
+["Lògica i computació","El teorema dels quatre colors","Appel i Haken demostren amb ordinador que qualsevol mapa es pot pintar amb quatre colors.",1976],
+["Lògica i computació","La criptografia RSA","Rivest, Shamir i Adleman inventen un sistema de xifratge basat en nombres primers molt grans.",1977]
+];
+const CARDS=DATA.map((d,i)=>({id:'c'+i,cat:d[0],title:d[1],desc:d[2],year:d[3]}));
+const $=id=>document.getElementById(id);
+const fy=y=>y<0?(-y)+' aC':String(y);
+const tl=$('tl'),curEl=$('cur'),hint=$('hint'),statusEl=$('status'),curwrap=$('curwrap');
+const HINT=hint.textContent;
+let MAXT=20,TURNS=20,sel=null,ucount=0,deck=[],placed=[],cur=null,turn=0,ok=0,ko=0,lastId=null,busy=false,picking=false,drag=null,ghost=null,hotK=null,look='dark',openId=null;
+try{look=localStorage.getItem('mtm-look')==='light'?'light':'dark';const t=parseInt(localStorage.getItem('mtm-turns'),10);if(t>0)MAXT=t}catch(e){}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const catNames=()=>[...new Set(CARDS.map(c=>c.cat))];
+const getPool=()=>CARDS.filter(c=>sel.has(c.cat));
+
+function newGame(){
+  const pool=getPool();TURNS=Math.min(MAXT,pool.length-1);deck=shuffle(pool.slice());
+  placed=[Object.assign({},deck.pop(),{state:'start'})];
+  turn=0;ok=0;ko=0;lastId=null;busy=false;openId=null;endPick();
+  $('end').hidden=true;setStatus('');render();nextCard();
+}
+function nextCard(){
+  if(turn>=TURNS){cur=null;renderCur();showEnd();return}
+  cur=deck.pop();renderCur();score();
+}
+function renderCur(){
+  curEl.hidden=!cur;hint.hidden=!cur;
+  if(!cur)return;
+  $('cCat').textContent=cur.cat;$('cTitle').textContent=cur.title;$('cDesc').textContent=cur.desc;
+  curEl.setAttribute('aria-label',cur.title+'. '+cur.desc+'. Toca per triar on va.');
+}
+function score(){$('sTurn').textContent=Math.min(cur?turn+1:turn,TURNS)+'/'+TURNS;$('sOk').textContent=ok;$('sKo').textContent=ko;summary()}
+function summary(){$('setSum').textContent=TURNS+' tirades · '+sel.size+'/'+catNames().length+' categories'}
+function showEnd(){
+  score();$('eTitle').textContent='Has encertat '+ok+' de '+TURNS;
+  $('eText').textContent=ko?'Revisa les targetes vermelles per veure on anaven.':'Cap error. Línia perfecta!';
+  $('end').hidden=false;$('again').focus({preventScroll:true});
+}
+function setStatus(t,good){statusEl.textContent=t;statusEl.className='status'+(t?(good?' good':' bad'):'')}
+
+function render(){
+  const before=new Map();
+  tl.querySelectorAll('.tc').forEach(e=>before.set(e.dataset.id,e.getBoundingClientRect().top));
+  tl.textContent='';
+  const slot=k=>{const li=document.createElement('li');li.className='slot';li.dataset.k=k;
+    const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=k===0?'Posa-la aquí (la més antiga)':k===placed.length?'Posa-la aquí (la més recent)':'Posa-la aquí';
+    b.setAttribute('aria-label',describeK(k));li.append(b);return li};
+  placed.forEach((c,i)=>{
+    tl.append(slot(i));
+    const li=document.createElement('li');li.className='tc '+c.state+(c.id===openId?' open':'');li.dataset.id=c.id;
+    const y=document.createElement('div');y.className='y';y.textContent=fy(c.year);
+    const t=document.createElement('div');t.className='t';t.append(c.title);
+    const d=document.createElement('div');d.className='d';d.textContent=c.desc;t.append(d);
+    li.append(y,t);
+    if(c.id===lastId){const b=document.createElement('span');b.className='badge';b.textContent='NOU';li.append(b)}
+    tl.append(li);
+  });
+  tl.append(slot(placed.length));
+  tl.classList.toggle('picking',picking);
+  setHot(hotK);
+  tl.querySelectorAll('.tc').forEach(e=>{
+    const was=before.get(e.dataset.id);
+    if(was===undefined){if(e.dataset.id===lastId)e.classList.add('enter');return}
+    const dy=was-e.getBoundingClientRect().top;
+    if(dy&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      e.style.transition='none';e.style.transform='translateY('+dy+'px)';e.getBoundingClientRect();
+      e.style.transition='transform .55s cubic-bezier(.3,.8,.3,1)';e.style.transform='';
+    }
+  });
+}
+function describeK(k){
+  const a=placed[k-1],b=placed[k];
+  if(!a)return 'Abans de '+b.title+' ('+fy(b.year)+')';
+  if(!b)return 'Després de '+a.title+' ('+fy(a.year)+')';
+  return 'Entre '+a.title+' ('+fy(a.year)+') i '+b.title+' ('+fy(b.year)+')';
+}
+function setHot(k){hotK=k;tl.querySelectorAll('.slot').forEach(s=>s.classList.toggle('hot',k!==null&&+s.dataset.k===k))}
+
+function place(k){
+  if(!cur||busy)return;
+  busy=true;endPick();
+  const prev=placed[k-1],next=placed[k];
+  const good=(!prev||prev.year<=cur.year)&&(!next||cur.year<=next.year);
+  const card=Object.assign({},cur,{state:good?'ok':'ko'});
+  placed.splice(k,0,card);lastId=card.id;turn++;good?ok++:ko++;
+  cur=null;renderCur();score();
+  setStatus(good?'Correcte! «'+card.title+'»: '+fy(card.year)+'.':'Incorrecte: «'+card.title+'» és del '+fy(card.year)+'.',good);
+  render();reveal(card.id);
+  const fin=()=>{busy=false;nextCard()};
+  if(good){setTimeout(fin,500);return}
+  setTimeout(()=>{
+    placed.splice(placed.indexOf(card),1);
+    placed.splice(placed.filter(c=>c.year<=card.year).length,0,card);
+    render();setTimeout(()=>{reveal(card.id);fin()},650);
+  },1000);
+}
+function reveal(id){const e=tl.querySelector('.tc[data-id="'+id+'"]');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function startPick(){
+  if(!cur||busy)return;
+  picking=true;curEl.classList.add('picking');tl.classList.add('picking');
+  hint.textContent='Toca «Posa-la aquí» on creguis que va · torna a tocar la targeta per cancel·lar';
+  const first=tl.querySelector('.slot button');
+  if(first)first.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function endPick(){
+  picking=false;curEl.classList.remove('picking');tl.classList.remove('picking');hint.textContent=HINT;setHot(null);
+}
+tl.addEventListener('click',e=>{
+  const b=e.target.closest('.slot button');
+  if(b&&picking){place(+b.dataset.k);return}
+  const c=e.target.closest('.tc');
+  if(c){openId=openId===c.dataset.id?null:c.dataset.id;tl.querySelectorAll('.tc').forEach(x=>x.classList.toggle('open',x.dataset.id===openId))}
+});
+tl.addEventListener('keydown',e=>{
+  if(!picking)return;
+  const bs=[...tl.querySelectorAll('.slot button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}
+  else if(e.key==='ArrowUp'&&i>0){e.preventDefault();bs[i-1].focus()}
+  else if(e.key==='Escape'){endPick();curEl.focus()}
+});
+curEl.addEventListener('keydown',e=>{
+  if(!cur||busy)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(picking)endPick();else{startPick();const b=tl.querySelector('.slot button');if(b)b.focus()}}
+  else if(e.key==='Escape')endPick();
+});
+
+let last=null,raf=0;
+curEl.addEventListener('pointerdown',e=>{
+  if(!cur||busy||(e.pointerType==='mouse'&&e.button!==0))return;
+  const r=curEl.getBoundingClientRect();
+  drag={dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,moved:false,k:null,w:r.width};
+  last={x:e.clientX,y:e.clientY};
+  addEventListener('pointermove',onMove,{passive:false});addEventListener('pointerup',onUp);addEventListener('pointercancel',onCancel);
+});
+function onMove(e){
+  if(!drag)return;
+  last={x:e.clientX,y:e.clientY};
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;
+    drag.moved=true;endPick();
+    ghost=curEl.cloneNode(true);ghost.removeAttribute('id');ghost.removeAttribute('tabindex');ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.transformOrigin=drag.dx+'px '+drag.dy+'px';
+    document.body.appendChild(ghost);curEl.classList.add('lifted');tl.classList.add('dragging');
+    raf=requestAnimationFrame(autoScroll);
+  }
+  e.preventDefault();track();
+}
+function nearestSlot(y){
+  const r=tl.getBoundingClientRect();
+  if(y<r.top-60||y>r.bottom+60)return null;
+  let best=null,bd=Infinity;
+  tl.querySelectorAll('.slot').forEach(s=>{const b=s.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-y);if(d<bd){bd=d;best=+s.dataset.k}});
+  return best;
+}
+function track(){
+  ghost.style.transform='translate('+(last.x-drag.dx)+'px,'+(last.y-drag.dy)+'px) scale(.8) rotate(-2deg)';
+  drag.k=nearestSlot(last.y);setHot(drag.k);
+}
+function autoScroll(){
+  if(!drag||!drag.moved)return;
+  const top=curwrap.getBoundingClientRect().bottom;
+  if(last.y>innerHeight-70){scrollBy(0,12);track()}else if(last.y<top+50&&scrollY>0){scrollBy(0,-12);track()}
+  raf=requestAnimationFrame(autoScroll);
+}
+function cleanup(){
+  removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onCancel);
+  cancelAnimationFrame(raf);if(ghost){ghost.remove();ghost=null}curEl.classList.remove('lifted');tl.classList.remove('dragging');
+}
+function onUp(){
+  if(!drag)return;
+  const d=drag;cleanup();drag=null;setHot(null);
+  if(!d.moved){picking?endPick():startPick();return}
+  if(d.k!==null)place(d.k);
+}
+function onCancel(){cleanup();drag=null;setHot(null)}
+
+function saveSel(){try{localStorage.setItem('mtm-cats',JSON.stringify([...sel]))}catch(e){}}
+function renderCats(){
+  const box=$('cats');box.textContent='';
+  catNames().forEach(n=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',sel.has(n));
+    b.append(n);const sm=document.createElement('small');sm.textContent=CARDS.filter(c=>c.cat===n).length;b.append(sm);
+    b.onclick=()=>{
+      const next=new Set(sel);next.has(n)?next.delete(n):next.add(n);
+      if(CARDS.filter(c=>next.has(c.cat)).length<2){setStatus('Cal deixar almenys una categoria amb 2 preguntes o més.',false);return}
+      sel=next;saveSel();renderCats();applyChange();
+    };
+    box.append(b);
+  });
+  const a=document.createElement('button');a.type='button';a.className='chip all';a.textContent='Totes';
+  a.onclick=()=>{sel=new Set(catNames());saveSel();renderCats();applyChange()};box.append(a);
+  const t=document.createElement('span');t.className='tot';t.textContent=getPool().length+' preguntes en joc';box.append(t);
+  summary();
+}
+function applyChange(){
+  if(turn===0&&!busy)newGame();
+  else setStatus('El canvi s\'aplicarà a la propera partida. Prem «Nova» per començar-la ara.',true);
+}
+try{const st=JSON.parse(localStorage.getItem('mtm-cats')||'null');if(Array.isArray(st))sel=new Set(st.filter(n=>catNames().includes(n)))}catch(e){}
+if(!sel||CARDS.filter(c=>sel.has(c.cat)).length<2)sel=new Set(catNames());
+
+function parseYear(v){
+  const m=v.trim().match(/^(-?\d{1,4})\s*(a\.?\s*c\.?)?$/i);
+  if(!m)return NaN;const n=parseInt(m[1],10);return m[2]?-Math.abs(n):n;
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/)[0]||'';const del=first.includes(';')?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&f.trim()==='')q=true;
+    else if(ch===del){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+const modal=$('modal');
+function openModal(){$('dlgMsg').textContent='';$('dlg').reset();modal.hidden=false;$('catName').focus()}
+function closeModal(){modal.hidden=true;$('loadCsv').focus()}
+$('loadCsv').addEventListener('click',openModal);
+$('dlgCancel').addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('dlg').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('dlgMsg'),name=$('catName').value.trim(),file=$('csvFile').files[0];
+  if(!name){msg.textContent='Escriu el nom de la categoria.';$('catName').focus();return}
+  if(!file){msg.textContent='Tria un fitxer CSV.';return}
+  let text;try{text=await file.text()}catch(err){msg.textContent='No s\'ha pogut llegir el fitxer.';return}
+  const rows=parseCSV(text),cards=[],errs=[];
+  rows.forEach((r,i)=>{
+    if(r.every(x=>x.trim()===''))return;
+    const y=parseYear(r[0]||''),t=(r[1]||'').trim(),d=(r[2]||'').trim();
+    if(isNaN(y)){if(i>0)errs.push('Fila '+(i+1)+': l\'any no és vàlid');return}
+    if(!t){errs.push('Fila '+(i+1)+': falta el títol');return}
+    cards.push({id:'u'+(ucount++),cat:name,title:t,desc:d,year:y,user:true});
+  });
+  if(!cards.length){msg.textContent='No s\'ha trobat cap pregunta vàlida.'+(errs.length?'\n'+errs.slice(0,5).join('\n'):'');return}
+  const only=$('onlyNew').checked;
+  if(only&&cards.length<2){msg.textContent='Calen almenys 2 preguntes per jugar només amb aquesta categoria.';return}
+  for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].cat.toLowerCase()===name.toLowerCase())CARDS.splice(i,1);
+  CARDS.push(...cards);
+  if(only)sel=new Set([name]);else sel.add(name);saveSel();
+  closeModal();renderCats();newGame();$('setup').open=false;
+  setStatus('S\'han carregat '+cards.length+' preguntes de '+name+(errs.length?'. '+errs.length+' files s\'han descartat.':'.'),true);
+});
+
+function setLook(l){
+  look=l;document.documentElement.classList.toggle('light',l==='light');
+  $('tDark').setAttribute('aria-pressed',l==='dark');$('tLight').setAttribute('aria-pressed',l==='light');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l==='light'?'#F7F5F0':'#2f3157';
+  try{localStorage.setItem('mtm-look',l)}catch(e){}
+}
+$('tDark').addEventListener('click',()=>setLook('dark'));
+$('tLight').addEventListener('click',()=>setLook('light'));
+const tsel=$('turnSel');tsel.value=String(MAXT);if(tsel.value!==String(MAXT)){MAXT=20;tsel.value='20'}
+tsel.addEventListener('change',()=>{MAXT=parseInt(tsel.value,10);try{localStorage.setItem('mtm-turns',MAXT)}catch(e){}applyChange();summary()});
+$('newGame').addEventListener('click',newGame);
+$('again').addEventListener('click',()=>{newGame();curEl.focus({preventScroll:true})});
+if(matchMedia('(min-width: 700px)').matches)$('setup').open=true;
+setLook(look);renderCats();newGame();
+}
+</script>
+</body>
+</html>
