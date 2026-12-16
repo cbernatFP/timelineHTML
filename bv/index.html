@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B o V?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mateixa estètica que Línia del temps: blanc, índigo, menta i groc; Lexend */
+:root{color-scheme:dark;
+--bg:#2f3157;--panel:#3b3e6a;--ink:#eceefe;--head:#ffffff;--muted:#c3c5e4;--sub:#c2bcff;
+--indigo:#2B2A9E;--violet:#3B2BE0;--mint:#2EE8BB;--mintSoft:#d2fbef;
+--card:#ffffff;--cardInk:#1d1d3a;--line:#8b8eb8;
+--redBg:#FDE2E2;--redInk:#B42318;--redLine:#e57a7a;--good:#5ff0c8;--bad:#ffb4ab}
+html.light{color-scheme:light;--bg:#F7F5F0;--panel:#ECEAE3;--ink:#1d1d3a;--head:#2B2A9E;--muted:#5b5d78;--sub:#3B2BE0;
+--line:#a9acc2;--good:#0b7a5e;--bad:#B42318}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 32px}
+h1{margin:0;padding-bottom:8px;border-bottom:3px solid var(--mint);color:var(--head);font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:700}
+.sub{margin:8px 0 0;color:var(--sub)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+.tile{background:var(--panel);border-left:5px solid var(--mint);padding:8px 8px 4px;text-align:center}
+.tile span{display:block;color:var(--muted);font-size:14px}
+.tile b{display:block;color:var(--head);font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums}
+.card{display:flex;align-items:center;justify-content:center;min-height:170px;margin-top:18px;padding:20px 16px;background:var(--card);color:var(--cardInk);border:3px solid var(--violet);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.card.ok{border-color:var(--mint)}.card.ko{border-color:var(--redLine)}
+.card p{margin:0;font-size:clamp(24px,6.8vw,32px);line-height:1.75;font-weight:500;text-align:center;text-wrap:balance}
+.card .solo{font-size:clamp(28px,9vw,42px)}
+.w{white-space:nowrap;color:var(--indigo);font-weight:700}
+.gap{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;margin:0 3px;vertical-align:middle;line-height:1;border:3px dashed var(--violet);border-radius:8px;background:#f3f2ff}
+.gap.over{border-style:solid;border-color:#0b7a5e;background:var(--mintSoft);transform:scale(1.15)}
+.ok .gap{border:3px solid var(--mint);background:var(--mintSoft)}
+.ko .gap{border:3px solid var(--redLine);background:var(--redBg);color:var(--redInk)}
+.status{min-height:30px;margin:12px 0 0;font-size:20px;line-height:30px;font-weight:700;text-align:center}
+.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.status.hint{color:var(--muted);font-size:15px;font-weight:400;font-style:italic}
+.area{min-height:150px;margin-top:10px}
+.letters{display:flex;justify-content:center;gap:40px;padding-top:12px}
+.let{width:104px;height:104px;border:3px solid var(--mint);border-radius:16px;background:var(--mint);color:#1d1d3a;font-size:60px;line-height:1;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:transform .2s}
+.let.drag{position:relative;z-index:10;cursor:grabbing;transition:none;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.let:active{transform:scale(.94)}
+.ok .gap,.ko .gap{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.lock .let{opacity:.4;cursor:default}
+.box{padding:16px 18px;background:var(--panel);border-left:5px solid var(--mint);border-radius:0 10px 10px 0;text-align:center}
+.box p{margin:0 0 12px}
+.end{margin-top:18px;padding:24px 18px}
+.end h2{margin:0 0 6px;color:var(--head);font-size:30px;line-height:1.1}
+.end h2:focus{outline:none}
+.end li b{display:block;color:var(--head)}
+.end ul{list-style:none;margin:0 0 16px;padding:0;text-align:left}
+.end li{padding:8px 0;border-top:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:48px;padding:0 22px;border:2px solid var(--head);border-radius:8px;background:none;color:var(--head);font-weight:600}
+.btn.solid{background:var(--mint);border-color:var(--mint);color:#1d1d3a}
+.set{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;margin-top:24px;padding-top:16px;border-top:2px solid var(--mint)}
+.fld{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px;font-weight:500}
+.fld select{height:46px;min-width:84px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 16px Lexend,sans-serif}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.seg button{height:38px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:16px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--mint);color:#1d1d3a}
+@media(prefers-reduced-motion:reduce){.let{transition:none}.ok .gap,.ko .gap{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>B o V?</h1><p class="sub">Toca la lletra que falta.</p></header>
+<main>
+  <div class="tiles">
+    <div class="tile"><span>Paraula</span><b id="sTurn"></b></div>
+    <div class="tile"><span>Encerts</span><b id="sOk"></b></div>
+    <div class="tile"><span>Errors</span><b id="sKo"></b></div>
+  </div>
+  <section id="play">
+    <div class="card" id="card"><p id="phrase"></p></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="area">
+      <div class="letters" id="letters">
+        <button class="let" type="button" data-l="b" aria-label="Lletra be alta">b</button>
+        <button class="let" type="button" data-l="v" aria-label="Lletra ve baixa">v</button>
+      </div>
+      <div class="box" id="why" hidden><p id="rule"></p><button class="btn solid" id="next" type="button">Següent</button></div>
+    </div>
+  </section>
+  <section class="box end" id="end" hidden>
+    <h2 id="eTitle" tabindex="-1"></h2><p id="eText"></p><ul id="eList"></ul>
+    <div class="btns"><button class="btn solid" id="retry" type="button">Repassa els errors</button><button class="btn" id="again" type="button">Nova partida</button></div>
+  </section>
+  <div class="set">
+    <label class="fld">Paraules per partida<select id="num"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+    <div class="fld"><span>Aparença</span><div class="seg" role="group" aria-label="Aparença"><button id="tDark" type="button">Fosc</button><button id="tLight" type="button">Clar</button></div></div>
+  </div>
+</main>
+</div>
+<script>
+{
+/* PER AFEGIR PARAULES: [frase o paraula sola amb _ al forat, lletra correcta, explicació si falla, família (opcional)]
+   De cada família només en surt una per partida, perquè no es delatin entre elles. */
+const DATA=[
+["Hi ha hagut un can_i d'horari.","v","Darrere de n s'escriu v: canvi, enveja, convidar."],
+["Demà us con_ido a casa.","v","Darrere de n s'escriu v: convidar, canvi, enviar."],
+["Quina en_eja em fas!","v","Darrere de n s'escriu v: enveja, canvi, inventar."],
+["En_ia'm la foto, sisplau.","v","Darrere de n s'escriu v: enviar, canvi, convidar."],
+["No t'in_entis excuses.","v","Darrere de n s'escriu v: inventar, enveja, canvi."],
+["A l'hi_ern es fa fosc de seguida.","v","Hivern va amb v, com hivernacle."],
+["El ca_all corre pel prat.","v","En castellà és caballo, però en català és cavall."],
+["El go_ern es reuneix dimarts.","v","En castellà és gobierno, però en català és govern."],
+["Cada dia ens escri_im missatges.","v","La u d'escriure passa a v: escrivim, escrivia."],
+["Fes la pro_a una altra vegada.","v","En castellà és prueba, però en català és prova."],
+["He apro_at l'examen!","v","En castellà és aprobar, però en català és aprovar."],
+["L'a_i fa les millors croquetes.","v","En castellà és abuelo, però en català és avi."],
+["No hi ha cap nú_ol al cel.","v","En castellà és nube, però en català és núvol."],
+["Fins a_ui no ho sabia.","v","Avui va amb v, encara que en castellà sigui hoy."],
+["Ha sortit la no_a temporada.","v","La u de nou passa a v: nou, nova."],
+["Pugem al tram_ia.","v","Excepció! Darrere de m va b, però tramvia ve de via."],
+["No ho ha_ia vist mai.","v","En castellà és había, però en català és havia."],
+["Sempre canta_a a la dutxa.","v","Els passats en -ava van amb v: cantava, jugava."],
+["De petits juga_en al carrer.","v","Els passats en -ava, -aven van amb v: jugava, jugaven."],
+["Això no ser_eix de res.","v","Servir va amb v: serveix, servei, servidor."],
+["Entrenem al pa_elló.","v","En castellà és pabellón, però en català és pavelló."],
+["Quina pel·lícula tan a_orrida!","v","En castellà és aburrida, però en català és avorrida."],
+["Fes servir el cer_ell.","v","Cervell va amb v, encara que en castellà sigui cerebro."],
+["La _aca pastura al camp.","v","Vaca és l'animal. Baca és el portaequipatges del cotxe."],
+["L'ocell _ola cap al niu.","v","Vola ve de volar. Bola és una esfera."],
+["El _aixell surt del port.","v","Vaixell va amb v, com vaixella."],
+["El _olcà ha entrat en erupció.","v","Volcà va amb v, com volcànic."],
+["Vols gra_ar un vídeo?","v","En castellà és grabar, però en català és gravar."],
+["No trobo el mò_il.","b","En castellà és móvil, però en català és mòbil."],
+["Hem perdut l'auto_ús.","b","Autobús va amb b, com bus."],
+["Renta't les mans amb sa_ó.","b","Sabó va amb b, com ensabonar."],
+["S'ha tenyit els ca_ells de blau.","b","Cabell va amb b, com cabellera."],
+["La llo_a udola a la nit.","b","La p de llop passa a b: llop, lloba."],
+["L'àr_itre ha xiulat penal.","b","Àrbitre va amb b, com arbitrar."],
+["Endreça la teva cam_ra.","b","Darrere de m s'escriu b: cambra, també, ambient."],
+["Ha vingut una am_ulància.","b","Darrere de m s'escriu b: ambulància, també, cambra."],
+["Quin bon am_ient que hi ha!","b","Darrere de m s'escriu b: ambient, també, cambra."],
+["Jo tam_é vinc!","b","Darrere de m s'escriu b: també, cambra, ambient."],
+["A l'estiu anem al po_le.","b","Davant de l s'escriu b: poble, moble, oblidar."],
+["M'he deixat el lli_re.","b","Davant de r s'escriu b: llibre, arbre, obrir."],
+["La botiga o_re a les deu.","b","Davant de r s'escriu b: obre, llibre, arbre."],
+["Hem muntat un mo_le nou.","b","Davant de l s'escriu b: moble, poble, oblidar."],
+["El gat ha pujat a l'ar_re.","b","Davant de r s'escriu b: arbre, llibre, obrir."],
+["No t'o_lidis la motxilla.","b","En castellà és olvidar, però en català és oblidar."],
+["S'ha afaitat la bar_a.","b","Barba va amb b, com barber."],
+["Quin tre_all tan llarg!","b","Treball va amb b, com treballar."],
+["Vull sa_er la veritat.","b","La p de sap passa a b: sap, saber."],
+["Hem d'arri_ar puntuals.","b","Arribar va amb b, com arribada."],
+["No puc tro_ar les claus.","b","Trobar va amb b, com trobada."],
+["Vine a_ans de les vuit.","b","Abans va amb b, com abans-d'ahir."],
+["He es_orrat el xat sense voler.","b","Esborrar va amb b, com esborrany."],
+["Lliga les maletes a la _aca del cotxe.","b","Baca és el portaequipatges del cotxe. Vaca és l'animal."],
+["Fem una _ola de neu!","b","Bola és una esfera. Vola ve de volar."],
+["Aquesta tarda juguem a _àsquet.","b","Bàsquet va amb b, com basquetbol."],
+["Porto la sa_ata descordada.","b","Sabata va amb b, com sabater."],
+["El meu aniversari és al no_embre.","v","Novembre va amb v, com en castellà noviembre."],
+["La _eïna del tercer toca el piano.","v","Veïna va amb v, com veïnat."],
+["El peix encara és _iu!","v","Viu va amb v, com viure.","viure"],
+["Sempre be_em aigua de l'aixeta.","v","La u de beure passa a v: bevem, bevia.","beure"],
+["Em de_ia deu euros.","v","La u de deure passa a v: devia, devem."],
+["Plo_ia a bots i barrals.","v","La u de ploure passa a v: plovia, plovisqueja."],
+["M'han regalat un cla_ell vermell.","v","Clavell va amb v, com en castellà clavel."],
+["Juguem amb un gol d'a_antatge.","v","Avantatge va amb v, com avançar."],
+["És la jugadora més jo_e de l'equip.","v","Jove va amb v, com joventut."],
+["Em fa mal el _entre.","v","Ventre va amb v, com ventrell."],
+["La moto ha derrapat a la cor_a.","b","En castellà és curva, però en català és corba."],
+["No trepitgis l'her_a del parc.","b","Herba va amb b, com en castellà hierba."],
+["Hi ha un cor_ negre a la teulada.","b","En castellà és cuervo, però en català és corb."],
+["Posa't l'a_ric, que fa fred.","b","Davant de r s'escriu b: abric, llibre, arbre."],
+["Quin pro_lema tens?","b","Davant de l s'escriu b: problema, poble, moble."],
+["Al setem_re comencem el curs.","b","Darrere de m s'escriu b: setembre, també, cambra."],
+["El tim_re sona a les onze.","b","Darrere de m s'escriu b: timbre, també, cambra."],
+["Esmorzo un _ol de cereals.","b","Bol és el recipient. Vol ve de volar."],
+["M'han posat una _ena al turmell.","b","Bena és la que tapa una ferida. Vena és per on passa la sang."],
+["No em ca_en més coses a la motxilla.","b","Caben ve de cabre. Caven ve de cavar."],
+["Encara no he aca_at els deures.","b","Acabar va amb b en tots els temps: acabo, acabat, acabaré.","acabar"],
+["La classe aca_a a les cinc.","b","Acabar va amb b en tots els temps: acaba, acabat, acabaré.","acabar"],
+["Demà aca_aré la maqueta.","b","Acabar va amb b en tots els temps: acabaré, acaba, acabat.","acabar"],
+["Jo _aig a peu a l'institut.","v","Vaig, vas i va (del verb anar) van amb v."],
+["Que _ens amb nosaltres?","v","Venir va amb v: vinc, vens, venia."],
+["No _olia molestar-te.","v","Voler va amb v: vull, vols, volia."],
+["Li agradaria _iure a prop del mar.","v","Viure va amb v: visc, vius, vivia.","viure"],
+["No et mo_is d'aquí!","v","La u de moure passa a v: moure, mous, movia."],
+["Demà ens lle_arem d'hora.","v","Llevar-se va amb v, com en castellà levantarse."],
+["A_isa'm quan surtis.","v","Avisar va amb v, com en castellà avisar."],
+["Tra_essa pel pas de vianants.","v","Travessar va amb v, com en castellà atravesar."],
+["Has re_ut el meu missatge?","b","Rebre va amb b: rebo, rebut, rebia."],
+["Fa estona que _usco el carregador.","b","Buscar va amb b, com en castellà buscar."],
+["No sap _allar gens.","b","Ballar va amb b, com en castellà bailar."],
+["_aixa el volum, sisplau.","b","Baixar va amb b, com en castellà bajar."],
+["Li han ro_at la bici.","b","Robar va amb b, com robatori."],
+["Encara no he co_rat.","b","Davant de r s'escriu b: cobrar, obrir, llibre."],
+["Tinc set, vull _eure alguna cosa.","b","Beure és amb la boca. Veure és amb els ulls.","beure"],
+["Des d'aquí no puc _eure la pantalla.","v","Veure és amb els ulls. Beure és amb la boca.","beure"],
+/* paraules soles */
+["aca_ar","b","Acabar va amb b en tots els temps: acabo, acabat, acabaré.","acabar"],
+["fa_a","v","En castellà és haba, però en català és fava."],
+["_ernís","v","En castellà és barniz, però en català és vernís."],
+["ad_ocat","v","En castellà és abogado, però en català és advocat."],
+["espa_ilar","v","En castellà és espabilar, però en català és espavilar."],
+["a_et","v","En castellà és abeto, però en català és avet."],
+["desen_olupar","v","Darrere de n s'escriu v: desenvolupar, canvi, enviar."],
+["ga_ardina","v","En castellà és gabardina, però en català és gavardina."],
+["sa_i","v","En castellà és sabio, però en català és savi."],
+["es_elt","v","En castellà és esbelto, però en català és esvelt."],
+["ra_e","v","En castellà és rábano, però en català és rave."],
+["almí_ar","v","En castellà és almíbar, però en català és almívar."],
+["co_ard","v","En castellà és cobarde, però en català és covard."],
+["ner_iós","v","Nerviós va amb v, com nervi."],
+["trè_ol","v","En castellà és trébol, però en català és trèvol."],
+["o_ella","v","Ovella va amb v, com en castellà oveja."],
+["ca_anya","b","Cabanya va amb b, com en castellà cabaña."],
+["ha_itació","b","Habitació va amb b, com habitar."],
+["bi_eró","b","Biberó va amb b, com en castellà biberón."],
+["mar_re","b","Davant de r s'escriu b: marbre, arbre, llibre."],
+["_asc","b","En castellà és vasco, però en català és basc."],
+["cor_ata","b","Corbata va amb b, com en castellà corbata."],
+["re_entar","b","En castellà és reventar, però en català és rebentar."],
+["em_ut","b","Darrere de m s'escriu b: embut, també, cambra."],
+["com_inar","b","Darrere de m s'escriu b: combinar, també, cambra."],
+["caní_al","b","Caníbal va amb b, com en castellà."],
+["_erruga","b","En castellà és verruga, però en català és berruga."],
+["_iga","b","En castellà és viga, però en català és biga."],
+["_arana","b","Barana va amb b, com en castellà baranda."],
+["cal_","b","En castellà és calvo, però en català és calb."],
+["a_ella","b","Abella va amb b, com en castellà abeja."]
+];
+const $=i=>document.getElementById(i),lets=[...document.querySelectorAll('.let')];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck,pos,ok,fails,lock,since=0/* evita el doble toc */,timer,recent=[];
+
+function pick(n){ // meitat b i meitat v, sense repetir les de l'última partida
+  const half=n>>1,nb=half+(n%2&&Math.random()<.5?1:0);
+  const fam=new Set();
+  const take=(l,k)=>{const all=shuffle(DATA.filter(d=>d[1]===l)),out=[];
+    for(const d of [...all.filter(d=>!recent.includes(d)),...all.filter(d=>recent.includes(d))]){
+      if(out.length===k)break;if(d[3]){if(fam.has(d[3]))continue;fam.add(d[3])}out.push(d)}
+    return out};
+  const d=shuffle(shuffle([['b',nb],['v',n-nb]]).flatMap(x=>take(...x)));recent=d;return d}
+function start(d){clearTimeout(timer);deck=d;pos=0;ok=0;fails=[];$('end').hidden=true;$('play').hidden=false;show()}
+function score(){$('sTurn').textContent=Math.min(pos+1,deck.length)+'/'+deck.length;$('sOk').textContent=ok;$('sKo').textContent=fails.length}
+function say(t,c){$('status').textContent=t;$('status').className='status '+c}
+function phrase(letter){ // ressalta la paraula sencera i no deixa que es parteixi pel forat
+  const s=deck[pos][0],i=s.indexOf('_'),isL=c=>c&&/[\p{L}·]/u.test(c);
+  let a=i,z=i+1;while(isL(s[a-1]))a--;while(isL(s[z]))z++;
+  const w=document.createElement('span'),g=document.createElement('span');w.className='w';g.className='gap';g.id='gap';
+  g.textContent=letter||'';if(!letter){g.setAttribute('role','img');g.setAttribute('aria-label','forat')}
+  w.append(s.slice(a,i),g,s.slice(i+1,z));
+  $('phrase').className=s.includes(' ')?'':'solo';
+  $('phrase').replaceChildren(s.slice(0,a),w,s.slice(z))}
+function show(){lock=false;since=Date.now();$('card').className='card';$('letters').hidden=false;$('letters').classList.remove('lock');$('why').hidden=true;
+  phrase();say(pos?'':'b o v?','hint');score()}
+function answer(l){if(lock)return;lock=true;since=Date.now();
+  const d=deck[pos],good=l===d[1];phrase(d[1]);$('card').classList.add(good?'ok':'ko');
+  if(good){ok++;say('✓ Correcte!','good');$('letters').classList.add('lock');timer=setTimeout(advance,1100)}
+  else{fails.push(d);say('✗ No, va amb '+d[1],'bad');$('rule').textContent=d[2];$('letters').hidden=true;$('why').hidden=false;$('next').focus({preventScroll:true})}
+  score()}
+function advance(){pos++;pos<deck.length?show():finish()}
+function finish(){const n=deck.length;$('play').hidden=true;$('end').hidden=false;score();
+  $('eTitle').textContent=ok+' de '+n;
+  $('eText').textContent=fails.length?'Aquestes les has de repassar:':'Ple! No n\'has fallat cap.';
+  $('eList').replaceChildren(...fails.map(d=>{const li=document.createElement('li');const t=document.createElement('b');t.textContent=d[0].replace('_',d[1]);li.append(t,d[2]);return li}));
+  $('retry').hidden=!fails.length;$('eTitle').focus({preventScroll:true})}
+
+const over=r=>{const g=$('gap').getBoundingClientRect(),m=16;return r.left<g.right+m&&r.right>g.left-m&&r.top<g.bottom+m&&r.bottom>g.top-m};
+lets.forEach(b=>{let sx,sy,on=false,moved=false;
+  const reset=()=>{on=false;b.classList.remove('drag');b.style.transform='';$('gap').classList.remove('over')};
+  b.addEventListener('pointerdown',e=>{if(lock||!e.isPrimary||e.button)return;on=true;moved=false;sx=e.clientX;sy=e.clientY;b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(!on)return;const x=e.clientX-sx,y=e.clientY-sy;
+    if(!moved&&Math.hypot(x,y)<8)return;moved=true;b.classList.add('drag');b.style.transform=`translate(${x}px,${y}px)`;
+    $('gap').classList.toggle('over',over(b.getBoundingClientRect()))});
+  b.addEventListener('pointerup',()=>{if(!on)return;const hit=moved&&over(b.getBoundingClientRect());reset();if(hit)answer(b.dataset.l)});
+  b.addEventListener('pointercancel',reset);
+  // tocar la lletra ja respon (arrossegar-la també funciona)
+  b.addEventListener('click',e=>{if(moved){moved=false;return}if(Date.now()-since>300)answer(b.dataset.l)})});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k==='b'||k==='v')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('play').hidden&&e.target.tagName!=='SELECT')answer(k)});
+$('next').onclick=()=>{if(Date.now()-since>300)advance()};$('again').onclick=()=>start(pick(+$('num').value));$('retry').onclick=()=>start(shuffle(fails));
+$('num').onchange=()=>start(pick(+$('num').value));
+function theme(l){document.documentElement.classList.toggle('light',l);$('tLight').setAttribute('aria-pressed',l);$('tDark').setAttribute('aria-pressed',!l);store.set('bv-clar',l?1:0)}
+$('tDark').onclick=()=>theme(false);$('tLight').onclick=()=>theme(true);
+theme(store.get('bv-clar')==='1');start(pick(10));
+}
+</script>
+</body>
+</html>
