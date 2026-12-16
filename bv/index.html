@@ -93,7 +93,7 @@ h1{margin:0;padding-bottom:8px;border-bottom:3px solid var(--mint);color:var(--h
     <div class="btns"><button class="btn solid" id="retry" type="button">Repassa els errors</button><button class="btn" id="again" type="button">Nova partida</button></div>
   </section>
   <div class="set">
-    <label class="fld">Paraules per partida<select id="num"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+    <label class="fld">Paraules per partida<select id="num"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>25</option></select></label>
     <div class="fld"><span>Aparença</span><div class="seg" role="group" aria-label="Aparença"><button id="tDark" type="button">Fosc</button><button id="tLight" type="button">Clar</button></div></div>
   </div>
 </main>
@@ -284,7 +284,7 @@ $('next').onclick=()=>{if(Date.now()-since>300)advance()};$('again').onclick=()=
 $('num').onchange=()=>start(pick(+$('num').value));
 function theme(l){document.documentElement.classList.toggle('light',l);$('tLight').setAttribute('aria-pressed',l);$('tDark').setAttribute('aria-pressed',!l);store.set('bv-clar',l?1:0)}
 $('tDark').onclick=()=>theme(false);$('tLight').onclick=()=>theme(true);
-theme(store.get('bv-clar')==='1');start(pick(10));
+theme(store.get('bv-clar')==='1');start(pick(+$('num').value));
 }
 </script>
 </body>
